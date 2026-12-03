@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @keyframes flowDash {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+    .flow-line {
+      stroke-dasharray: 6 6;
+      animation: flowDash 1.1s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5">
+
+    <!-- Top Control Bar: Architecture Mode Tabs + Task Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-1.5" role="tablist">
+        <button data-view="air3s" class="view-btn text-xs px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer transition-colors">
+          Air 3S: Laptop &amp; HP
+        </button>
+        <button data-view="msdk" class="view-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium cursor-pointer transition-colors">
+          1-HP Tanpa Laptop (MSDK)
+        </button>
+      </div>
+
+      <div id="task-bar" class="flex flex-wrap items-center gap-1" role="group" aria-label="Simulasi Task AI">
+        <span class="text-xs text-[var(--muted-foreground)] mr-1">Task:</span>
+        <button data-task="people" class="task-btn text-xs px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-semibold cursor-pointer">
+          Orang
+        </button>
+        <button data-task="counting" class="task-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer">
+          Counting
+        </button>
+        <button data-task="parking" class="task-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer">
+          Parkir Liar
+        </button>
+        <button data-task="fire" class="task-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer">
+          Api/Asap
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: AIR 3S UNIFIED ARCHITECTURE (LAPTOP MONITOR + HP DISPLAY) -->
+    <div id="view-air3s" class="grid grid-cols-[1.05fr_44px_1.15fr_38px_1.35fr] items-center gap-0">
+
+      <!-- Column 1: Drone & Pilot Controller (Stacked) -->
+      <div class="flex flex-col items-center gap-1">
+        <!-- Drone Card -->
+        <div class="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1">
+          <div class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0 text-[var(--chart-1)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 10v4M6 6l3 3M18 6l-3 3M6 18l3-3M18 18l-3-3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><rect x="9" y="9" width="6" height="6" rx="1"/>
+            </svg>
+            <span class="text-xs font-semibold">1. DJI Air 3S</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-snug">Terbang manual. Rekam 4K ke microSD.</p>
+        </div>
+
+        <!-- Vertical Arrow Down -->
+        <div class="flex items-center gap-1.5 py-0.5">
+          <svg class="w-4 h-6 text-[var(--chart-1)]" viewBox="0 0 16 24">
+            <line x1="8" y1="0" x2="8" y2="18" stroke="currentColor" stroke-width="2" class="flow-line"/>
+            <polygon points="4,16 8,23 12,16" fill="currentColor"/>
+          </svg>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">O4 (1080p)</span>
+        </div>
+
+        <!-- Pilot Controller + Phone 1 Card -->
+        <div class="w-full rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1">
+          <div class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0 text-[var(--chart-2)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="8" cy="12" r="1.5"/><circle cx="16" cy="12" r="1.5"/><path d="M8 7V4M16 7V4"/>
+            </svg>
+            <span class="text-xs font-semibold">2. RC-N3 + HP 1</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-snug">Aplikasi <strong class="text-[var(--foreground)]">DJI Fly</strong> kirim live RTMP 1080p.</p>
+        </div>
+      </div>
+
+      <!-- Connector 1 -> 2 (RTMP Wi-Fi 5GHz) -->
+      <div class="flex flex-col items-center justify-center px-0.5">
+        <span class="text-xs font-mono text-[var(--chart-2)] font-semibold">RTMP</span>
+        <svg class="w-10 h-5 text-[var(--chart-2)]" viewBox="0 0 40 20">
+          <line x1="2" y1="10" x2="32" y2="10" stroke="currentColor" stroke-width="2" class="flow-line"/>
+          <polygon points="30,6 38,10 30,14" fill="currentColor"/>
+        </svg>
+        <span class="text-xs text-[var(--muted-foreground)]">5GHz</span>
+      </div>
+
+      <!-- Column 2: Laptop AI Engine (MediaMTX + YOLO) -->
+      <div class="rounded-lg border-2 border-[var(--primary)] bg-[var(--card)] p-2.5 space-y-2">
+        <div class="flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+          </svg>
+          <span class="text-xs font-semibold">3. Laptop / Mini PC</span>
+        </div>
+
+        <div class="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 space-y-0.5">
+          <div class="text-xs font-semibold">MediaMTX</div>
+          <div class="text-xs font-mono text-[var(--muted-foreground)]">:1935 &rarr; :8554 / :8889</div>
+        </div>
+
+        <div class="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 space-y-0.5">
+          <div class="text-xs font-semibold">FastAPI + YOLO26n</div>
+          <div class="text-xs text-[var(--muted-foreground)]">ByteTrack &bull; Switch 0ms</div>
+        </div>
+      </div>
+
+      <!-- Connector Fork SVG (Branching to Monitor & Phone) -->
+      <div class="flex items-center justify-center self-stretch">
+        <svg class="w-full h-44 text-[var(--primary)]" viewBox="0 0 38 180" preserveAspectRatio="none">
+          <!-- Stem -->
+          <line x1="0" y1="90" x2="14" y2="90" stroke="currentColor" stroke-width="2" class="flow-line"/>
+          <!-- Branch Top (Monitor Laptop) -->
+          <path d="M 14 90 C 20 90, 20 42, 32 42" fill="none" stroke="currentColor" stroke-width="2" class="flow-line"/>
+          <polygon points="30,38 37,42 30,46" fill="currentColor"/>
+          <!-- Branch Bottom (HP Operator) -->
+          <path d="M 14 90 C 20 90, 20 138, 32 138" fill="none" stroke="currentColor" stroke-width="2" class="flow-line"/>
+          <polygon points="30,134 37,138 30,142" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <!-- Column 3: Two Output Displays (Laptop Monitor + Phone Screen) -->
+      <div class="flex flex-col gap-2">
+
+        <!-- Output A: Monitor Laptop -->
+        <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2 space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0 text-[var(--chart-3)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+              </svg>
+              <span class="text-xs font-semibold">Layar Monitor Laptop</span>
+            </div>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">localhost:8000</span>
+          </div>
+          <!-- Mini Screen Simulation -->
+          <div class="rounded border border-[var(--border)] bg-[var(--background)] p-1.5 flex items-center gap-2">
+            <svg class="scene-svg w-20 h-11 shrink-0 rounded bg-[var(--sidebar)] border border-[var(--card-border)]" viewBox="0 0 120 66"></svg>
+            <div class="min-w-0 space-y-0.5">
+              <div class="status-title text-xs font-semibold leading-tight">Deteksi Orang</div>
+              <div class="status-sub text-xs text-[var(--muted-foreground)] leading-tight">6 terdeteksi (28 FPS)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output B: Layar HP 2 -->
+        <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2 space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0 text-[var(--chart-4)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>
+              </svg>
+              <span class="text-xs font-semibold">Layar HP 2 (Web/PWA)</span>
+            </div>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">&lt;IP&gt;:8000</span>
+          </div>
+          <!-- Mini Phone Screen Simulation -->
+          <div class="rounded border border-[var(--border)] bg-[var(--background)] p-1.5 flex items-center gap-2">
+            <svg class="scene-svg w-20 h-11 shrink-0 rounded bg-[var(--sidebar)] border border-[var(--card-border)]" viewBox="0 0 120 66"></svg>
+            <div class="min-w-0 space-y-0.5">
+              <div class="status-title text-xs font-semibold leading-tight">Deteksi Orang</div>
+              <div class="status-sub text-xs text-[var(--muted-foreground)] leading-tight">Sentuh layar utk ganti task</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- VIEW 2: 1-HP ALL-IN-ONE (MSDK V5 — NON AIR 3S) -->
+    <div id="view-msdk" class="hidden space-y-2.5">
+      <div class="rounded-md border border-[var(--warning)] bg-[var(--card)] px-3 py-2 text-xs leading-snug">
+        <strong class="text-[var(--warning)]">Penting (No Mistake):</strong>
+        <span><strong>DJI Air 3S tidak mendukung MSDK</strong>. Arsitektur 1-HP tanpa laptop di bawah ini hanya bisa berjalan jika memakai drone yang didukung MSDK V5 (seperti <strong>Mini 4 Pro</strong> atau lini <strong>Enterprise</strong>).</span>
+      </div>
+
+      <div class="grid grid-cols-[1fr_36px_1fr_36px_1.5fr] items-center gap-1">
+        <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3 space-y-1">
+          <div class="text-xs font-semibold">1. Drone MSDK V5</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-snug">Mini 4 Pro / Mavic 3E / Matrice.</p>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <svg class="w-8 h-5 text-[var(--chart-1)]" viewBox="0 0 32 20">
+            <line x1="1" y1="10" x2="24" y2="10" stroke="currentColor" stroke-width="2" class="flow-line"/>
+            <polygon points="22,6 30,10 22,14" fill="currentColor"/>
+          </svg>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">O4</span>
+        </div>
+
+        <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3 space-y-1">
+          <div class="text-xs font-semibold">2. Remote RC-N3</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-snug">Terhubung kabel USB-C ke HP.</p>
+        </div>
+
+        <div class="flex flex-col items-center">
+          <svg class="w-8 h-5 text-[var(--chart-2)]" viewBox="0 0 32 20">
+            <line x1="1" y1="10" x2="24" y2="10" stroke="currentColor" stroke-width="2" class="flow-line"/>
+            <polygon points="22,6 30,10 22,14" fill="currentColor"/>
+          </svg>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">USB</span>
+        </div>
+
+        <div class="rounded-lg border-2 border-[var(--primary)] bg-[var(--card)] p-3 space-y-1.5">
+          <div class="text-xs font-semibold">3. 1 HP Android (Custom App)</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-snug">VideoFeeder MSDK V5 &rarr; YOLO26n (NCNN/TFLite) &rarr; Kotak deteksi &amp; tombol task tampil langsung di layar kontrol.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Checklist ("No Mistake" Summary) -->
+    <div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <span><strong class="text-[var(--foreground)]">Air 3S:</strong> Pakai DJI Fly RTMP (tanpa MSDK).</span>
+      <span><strong class="text-[var(--foreground)]">HP 1 vs HP 2:</strong> HP 1 fokus terbang; HP 2 pantau Web.</span>
+      <span><strong class="text-[var(--foreground)]">Alamat HP 2:</strong> Pakai IP Laptop, bukan localhost.</span>
+    </div>
+
+  </div>
+
+  <script>
+    const scenes = {
+      people: {
+        title: "Deteksi Orang",
+        sub: "6 orang terdeteksi (28 FPS)",
+        svg: `
+          <rect x="14" y="14" width="18" height="28" fill="none" stroke="var(--success)" stroke-width="2" rx="2"/>
+          <circle cx="23" cy="21" r="3" fill="var(--foreground)" opacity="0.7"/>
+          <rect x="20" y="25" width="6" height="12" fill="var(--foreground)" opacity="0.7" rx="1"/>
+          <rect x="48" y="22" width="18" height="28" fill="none" stroke="var(--success)" stroke-width="2" rx="2"/>
+          <circle cx="57" cy="29" r="3" fill="var(--foreground)" opacity="0.7"/>
+          <rect x="54" y="33" width="6" height="12" fill="var(--foreground)" opacity="0.7" rx="1"/>
+          <rect x="82" y="16" width="18" height="28" fill="none" stroke="var(--success)" stroke-width="2" rx="2"/>
+          <circle cx="91" cy="23" r="3" fill="var(--foreground)" opacity="0.7"/>
+          <rect x="88" y="27" width="6" height="12" fill="var(--foreground)" opacity="0.7" rx="1"/>
+        `
+      },
+      counting: {
+        title: "People Counting",
+        sub: "Masuk: 14 | Di Area: 6",
+        svg: `
+          <line x1="6" y1="34" x2="114" y2="34" stroke="var(--warning)" stroke-width="2" stroke-dasharray="4 3"/>
+          <rect x="16" y="12" width="18" height="26" fill="none" stroke="var(--chart-1)" stroke-width="2" rx="2"/>
+          <rect x="52" y="26" width="18" height="26" fill="none" stroke="var(--chart-1)" stroke-width="2" rx="2"/>
+          <rect x="86" y="14" width="18" height="26" fill="none" stroke="var(--chart-1)" stroke-width="2" rx="2"/>
+          <rect x="4" y="4" width="44" height="14" rx="2" fill="var(--primary)"/>
+          <text x="8" y="14" font-size="12" fill="var(--primary-foreground)" font-family="monospace">14</text>
+        `
+      },
+      parking: {
+        title: "Parkir Liar",
+        sub: "1 Mobil diam 18s di zona!",
+        svg: `
+          <polygon points="8,10 66,10 56,56 8,56" fill="var(--error)" fill-opacity="0.18" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <rect x="18" y="22" width="32" height="20" rx="3" fill="var(--error)" fill-opacity="0.45" stroke="var(--error)" stroke-width="2"/>
+          <rect x="76" y="24" width="32" height="20" rx="3" fill="var(--success)" fill-opacity="0.3" stroke="var(--success)" stroke-width="2"/>
+        `
+      },
+      fire: {
+        title: "Fire & Smoke",
+        sub: "ALERT: Api & asap terdeteksi!",
+        svg: `
+          <circle cx="60" cy="24" r="14" fill="var(--muted-foreground)" fill-opacity="0.45"/>
+          <path d="M52 50 Q60 22 68 50 Z" fill="var(--warning)"/>
+          <path d="M56 50 Q60 32 64 50 Z" fill="var(--error)"/>
+          <rect x="40" y="10" width="40" height="44" fill="none" stroke="var(--error)" stroke-width="2" rx="2"/>
+        `
+      }
+    };
+
+    const viewBtns = document.querySelectorAll(".view-btn");
+    const viewAir3s = document.getElementById("view-air3s");
+    const viewMsdk = document.getElementById("view-msdk");
+    const taskBar = document.getElementById("task-bar");
+
+    viewBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.view;
+        viewBtns.forEach((b) => {
+          const active = b.dataset.view === mode;
+          b.className = active
+            ? "view-btn text-xs px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer transition-colors"
+            : "view-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium cursor-pointer transition-colors";
+        });
+        if (mode === "air3s") {
+          viewAir3s.classList.remove("hidden");
+          viewMsdk.classList.add("hidden");
+          taskBar.classList.remove("opacity-40", "pointer-events-none");
+        } else {
+          viewAir3s.classList.add("hidden");
+          viewMsdk.classList.remove("hidden");
+          taskBar.classList.add("opacity-40", "pointer-events-none");
+        }
+      });
+    });
+
+    const taskBtns = document.querySelectorAll(".task-btn");
+    const sceneSvgs = document.querySelectorAll(".scene-svg");
+    const titles = document.querySelectorAll(".status-title");
+    const subs = document.querySelectorAll(".status-sub");
+
+    function renderTask(key) {
+      const data = scenes[key];
+      sceneSvgs.forEach((s) => { s.innerHTML = data.svg; });
+      titles.forEach((t) => { t.textContent = data.title; });
+      subs.forEach((s, idx) => {
+        if (idx === 0) {
+          s.textContent = data.sub;
+        } else {
+          s.textContent = key === "fire" ? "ALERT aktif di HP!" : (key === "parking" ? "Zona merah aktif!" : data.sub);
+        }
+      });
+    }
+
+    taskBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.task;
+        taskBtns.forEach((b) => {
+          const active = b.dataset.task === key;
+          b.className = active
+            ? "task-btn text-xs px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-semibold cursor-pointer"
+            : "task-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer";
+        });
+        renderTask(key);
+      });
+    });
+
+    renderTask("people");
+  </script>
+</body>
+</html>

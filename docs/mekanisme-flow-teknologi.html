@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3">
+
+    <!-- Top Switcher: Data Flow vs Control Flow -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex flex-wrap gap-1.5" role="tablist">
+        <button data-flow="video" class="flow-tab text-xs px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">
+          1. Flow Video (Drone &rarr; Layar)
+        </button>
+        <button data-flow="task" class="flow-tab text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium cursor-pointer">
+          2. Flow Ganti Task (Saat Terbang)
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="prevBtn" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">&larr; Sebelum</button>
+        <span id="stepCounter" class="text-xs font-mono text-[var(--muted-foreground)] px-1">1 / 5</span>
+        <button id="nextBtn" class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">Lanjut &rarr;</button>
+      </div>
+    </div>
+
+    <!-- Clickable Step Nodes -->
+    <div id="nodesRow" class="grid grid-cols-[1fr_16px_1fr_16px_1fr_16px_1fr_16px_1fr] items-center gap-0.5"></div>
+
+    <!-- Step Detail Inspector -->
+    <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+        <div class="flex items-center gap-2">
+          <span id="detailBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">LANGKAH 1</span>
+          <h3 id="detailTitle" class="text-sm font-semibold"></h3>
+        </div>
+        <span id="detailProto" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="rounded border border-[var(--border)] bg-[var(--background)] p-2 space-y-1">
+          <div class="text-xs font-semibold text-[var(--chart-1)]">Input Masuk</div>
+          <p id="detailIn" class="text-xs text-[var(--muted-foreground)] leading-snug"></p>
+        </div>
+        <div class="rounded border border-[var(--border)] bg-[var(--background)] p-2 space-y-1">
+          <div class="text-xs font-semibold text-[var(--primary)]">Proses di Dalamnya</div>
+          <p id="detailProc" class="text-xs text-[var(--foreground)] leading-snug"></p>
+        </div>
+        <div class="rounded border border-[var(--border)] bg-[var(--background)] p-2 space-y-1">
+          <div class="text-xs font-semibold text-[var(--success)]">Output Keluar</div>
+          <p id="detailOut" class="text-xs text-[var(--muted-foreground)] leading-snug"></p>
+        </div>
+      </div>
+
+      <div class="text-xs text-[var(--muted-foreground)] leading-snug pt-0.5">
+        <strong class="text-[var(--foreground)]">Catatan Penting:</strong>
+        <span id="detailNote"></span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const flows = {
+      video: [
+        {
+          short: "1. Drone",
+          sub: "Air 3S",
+          title: "Kamera DJI Air 3S Mengirim Video",
+          proto: "Sinyal O4 (1080p)",
+          input: "Pemandangan lapangan ditangkap sensor kamera drone.",
+          proc: "Chip drone mengompres gambar menjadi video H.264 sambil merekam versi 4K ke microSD.",
+          output: "Aliran video live 1080p dikirim nirkabel via OcuSync 4 ke remote.",
+          note: "Tidak ada model AI yang berjalan di dalam drone. Drone murni bertugas terbang dan mengirim video."
+        },
+        {
+          short: "2. Remote/HP",
+          sub: "DJI Fly",
+          title: "DJI Fly Meneruskan Stream ke Laptop",
+          proto: "RTMP (Wi-Fi 5GHz)",
+          input: "Video live 1080p dari sinyal O4 masuk ke HP pilot.",
+          proc: "Aplikasi DJI Fly membungkus video itu menjadi stream RTMP dan menembaknya ke IP Laptop.",
+          output: "Paket video RTMP masuk ke port 1935 laptop (rtmp://<IP>:1935/live/drone).",
+          note: "Pilot tetap bebas menerbangkan drone secara manual seperti biasa tanpa terganggu proses AI."
+        },
+        {
+          short: "3. MediaMTX",
+          sub: "Pos Transit",
+          title: "MediaMTX Menangkap & Membagi Video",
+          proto: "RTMP -> RTSP :8554",
+          input: "Aliran RTMP masuk dari DJI Fly.",
+          proc: "MediaMTX menerjemahkan RTMP menjadi RTSP & WebRTC langsung di RAM (tanpa simpan file).",
+          output: "URL lokal rtsp://127.0.0.1:8554/live/drone siap dibaca oleh Python.",
+          note: "Jika skrip Python AI restart atau error, koneksi dari HP drone ke MediaMTX tidak ikut putus."
+        },
+        {
+          short: "4. Python AI",
+          sub: "YOLO + Logic",
+          title: "Thread Pembaca & Mesin Task YOLO",
+          proto: "RAM Frame Buffer",
+          input: "1 frame paling baru diambil dari RTSP (frame lama dibuang agar tidak delay).",
+          proc: "Frame masuk ke model Ultralytics YOLO yang aktif + tracker ByteTrack / zona parkir / cek api.",
+          output: "Frame gambar baru yang sudah digambari kotak deteksi, garis hitung, & status alarm.",
+          note: "Pemisahan Thread Baca Video vs Thread AI memastikan latensi tetap stabil (~0,4–1 detik)."
+        },
+        {
+          short: "5. Layar Web",
+          sub: "Monitor / HP",
+          title: "Dashboard Menampilkan Hasil ke Petugas",
+          proto: "MJPEG / WebRTC :8000",
+          input: "Frame ber-kotak deteksi & data JSON statistik (jumlah orang, status alarm).",
+          proc: "FastAPI menyiarkan video ke browser Laptop (localhost) & HP Petugas (<IP>:8000).",
+          output: "Tampilan CCTV AI real-time + bunyi alarm + foto bukti otomatis tersimpan.",
+          note: "Satu dashboard bisa dibuka di monitor pos maupun di HP petugas patroli dalam Wi-Fi yang sama."
+        }
+      ],
+      task: [
+        {
+          short: "1. Klik UI",
+          sub: "Web / HP",
+          title: "Petugas Memilih Task Baru di Layar",
+          proto: "Sentuh / Klik Tombol",
+          input: "Drone sedang terbang dan video tetap berjalan normal.",
+          proc: "Petugas menekan tombol misal dari 'People Counting' menjadi 'Parkir Liar' atau 'Deteksi Api'.",
+          output: "Browser menyiapkan perintah perubahan mode tanpa menutup pemutar video.",
+          note: "Video di layar petugas tidak perlu di-refresh dan pilot tidak perlu menyentuh remote."
+        },
+        {
+          short: "2. API Call",
+          sub: "HTTP / WS",
+          title: "Browser Mengirim Sinyal Ganti Mode",
+          proto: "POST /api/task",
+          input: "Nama task pilihan petugas (misal: active_task = 'parking').",
+          proc: "Browser mengirim pesan JSON super kecil (~50 byte) ke backend FastAPI.",
+          output: "Backend menerima perintah dalam waktu kurang dari 5 milidetik.",
+          note: "Karena yang dikirim hanya teks perintah, tidak mengganggu aliran video yang sedang jalan."
+        },
+        {
+          short: "3. State RAM",
+          sub: "Task Router",
+          title: "Backend Mengubah Rute Pemrosesan",
+          proto: "In-Memory Switch",
+          input: "Status global di Python diubah dari mode lama ke mode baru.",
+          proc: "Thread AI pada frame berikutnya (33ms kemudian) otomatis membaca rute task yang baru.",
+          output: "Logika task lama berhenti; logika task baru langsung aktif di frame berikutnya.",
+          note: "Inilah rahasia kenapa ganti task di tengah penerbangan terjadi seketika (0 ms lag)."
+        },
+        {
+          short: "4. Model Pool",
+          sub: "Pre-loaded",
+          title: "Menggunakan Model yang Sudah Siap di Memori",
+          proto: "GPU GTX 1650 Ti / ONNX",
+          input: "1 frame terbaru dari drone.",
+          proc: "Router memakai model yang sudah di-load sejak awal (model Umum vs model Api) — tanpa load dari disk!",
+          output: "Koordinat kotak objek + ID tracker sesuai task yang aktif.",
+          note: "Anda bisa pakai 1 model gabungan atau 2–3 model spesialis yang semuanya sudah standby di VRAM."
+        },
+        {
+          short: "5. Visual Baru",
+          sub: "Update Layar",
+          title: "Tampilan & Aturan di Layar Langsung Berubah",
+          proto: "Live Overlay",
+          input: "Hasil deteksi dari task baru (misal mobil di dalam poligon merah).",
+          proc: "Sistem menggambar visual khusus task baru (zona parkir / garis hitung / kotak api) + log alarm.",
+          output: "Petugas langsung melihat hasil sesuai task baru tanpa jeda video.",
+          note: "Setiap task bisa punya aturan sendiri: durasi diam (parkir), crossing line (orang), atau sirine (api)."
+        }
+      ]
+    };
+
+    let currentFlow = "video";
+    let currentStep = 0;
+
+    const nodesRow = document.getElementById("nodesRow");
+    const flowTabs = document.querySelectorAll(".flow-tab");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const stepCounter = document.getElementById("stepCounter");
+
+    function render() {
+      const steps = flows[currentFlow];
+      const step = steps[currentStep];
+
+      flowTabs.forEach((btn) => {
+        const active = btn.dataset.flow === currentFlow;
+        btn.className = active
+          ? "flow-tab text-xs px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer"
+          : "flow-tab text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] font-medium cursor-pointer";
+      });
+
+      nodesRow.innerHTML = steps.map((s, idx) => {
+        const isActive = idx === currentStep;
+        const cardCls = isActive
+          ? "border-2 border-[var(--primary)] bg-[var(--secondary)]"
+          : "border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--primary)]";
+        const nodeHtml = `
+          <button data-idx="${idx}" class="node-btn text-left rounded-lg p-2 cursor-pointer transition-colors ${cardCls}">
+            <div class="text-xs font-semibold truncate">${s.short}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate">${s.sub}</div>
+          </button>
+        `;
+        const arrowHtml = idx < steps.length - 1
+          ? `<div class="flex justify-center text-xs font-bold text-[var(--primary)]">&rarr;</div>`
+          : "";
+        return nodeHtml + arrowHtml;
+      }).join("");
+
+      document.querySelectorAll(".node-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          currentStep = Number(b.dataset.idx);
+          render();
+        });
+      });
+
+      document.getElementById("detailBadge").textContent = `LANGKAH ${currentStep + 1}`;
+      document.getElementById("detailTitle").textContent = step.title;
+      document.getElementById("detailProto").textContent = step.proto;
+      document.getElementById("detailIn").textContent = step.input;
+      document.getElementById("detailProc").textContent = step.proc;
+      document.getElementById("detailOut").textContent = step.output;
+      document.getElementById("detailNote").textContent = step.note;
+
+      stepCounter.textContent = `${currentStep + 1} / ${steps.length}`;
+      prevBtn.disabled = currentStep === 0;
+      prevBtn.style.opacity = currentStep === 0 ? "0.4" : "1";
+      nextBtn.disabled = currentStep === steps.length - 1;
+      nextBtn.style.opacity = currentStep === steps.length - 1 ? "0.4" : "1";
+    }
+
+    flowTabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFlow = btn.dataset.flow;
+        currentStep = 0;
+        render();
+      });
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentStep > 0) { currentStep--; render(); }
+    });
+    nextBtn.addEventListener("click", () => {
+      if (currentStep < flows[currentFlow].length - 1) { currentStep++; render(); }
+    });
+
+    render();
+  </script>
+</body>
+</html>

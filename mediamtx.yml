@@ -1,0 +1,41 @@
+# MediaMTX configuration for DJI Air 3S Surveillance
+# Documentation: https://github.com/bluenviron/mediamtx
+
+logLevel: info
+logDestinations: [stdout]
+
+# API (optional, useful for monitoring active streams)
+api: yes
+apiAddress: :9997
+
+# RTMP Server (Receives live stream from DJI Fly app)
+rtmp: yes
+rtmpAddress: :1935
+rtmpEncryption: "no"
+
+# RTSP Server (Feeds low-latency stream to Python YOLO AI engine & VLC)
+rtsp: yes
+rtspAddress: :8554
+rtpAddress: :8002
+rtcpAddress: :8003
+rtspTransports: [tcp, udp]
+
+# WebRTC Server (Optional: raw ultra-low-latency browser viewing at http://<IP>:8889/live/drone)
+webrtc: yes
+webrtcAddress: :8889
+
+# Disable unused protocols to save resources
+hls: no
+srt: no
+moq: no
+
+# Stream paths
+paths:
+  all:
+    # Allow DJI Fly or any test source to publish to any path (e.g. /live/drone)
+    source: publisher
+    # Security tip for public VPS deployment:
+    # Add publishUser and publishPass below, then use:
+    # rtmp://USER:PASS@YOUR_VPS_IP:1935/live/drone
+    # publishUser: drone_pilot
+    # publishPass: change_this_strong_password

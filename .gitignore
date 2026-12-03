@@ -1,0 +1,13 @@
+.venv/
+.cache/
+.ultralytics/
+__pycache__/
+*.pyc
+.env
+bin/
+models/*.pt
+models/*.onnx
+models/*.engine
+snapshots/*.jpg
+samples/*.mp4
+*.log

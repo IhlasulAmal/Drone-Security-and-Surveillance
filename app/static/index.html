@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIR3S-STUDIO // DRONE AI SURVEILLANCE</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F4F4F2;
+      --bg-panel: #FFFFFF;
+      --bg-subtle: #EAEAE6;
+      --bg-header-strip: #F9F9F8;
+      --border-line: #18181B;
+      --border-muted: #D4D4D0;
+      --text-main: #111111;
+      --text-muted: #71717A;
+      --accent-red: #B91C1C;
+      --accent-green: #15803D;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+    body.alarm-flash {
+      box-shadow: inset 0 0 0 4px var(--accent-red);
+    }
+    .font-mono, code, pre {
+      font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .panel-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-line);
+    }
+    .sub-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-muted);
+    }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: #D4D4D0;
+      height: 4px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 16px;
+      background: #111111;
+      cursor: pointer;
+    }
+
+    /* Collapsible Left Sidebar */
+    #mobile-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 40;
+    }
+    #sidebar {
+      width: 16rem;
+      background: #FFFFFF;
+      border-right: 1px solid var(--border-line);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      min-height: 100vh;
+      user-select: none;
+      transition: width 200ms ease, transform 200ms ease;
+    }
+    #sidebar.collapsed { width: 4.25rem; }
+    #sidebar.collapsed .sb-text { display: none; }
+    #sidebar.collapsed .sb-item { justify-content: center; padding-left: 0; padding-right: 0; }
+    #sidebar.collapsed .sb-brand-full { display: none; }
+    #sidebar.collapsed .sb-brand-mini { display: flex; }
+    #sidebar:not(.collapsed) .sb-brand-mini { display: none; }
+    #sidebar.collapsed #sb-toggle-icon { transform: rotate(180deg); }
+
+    @media (max-width: 1023px) {
+      #sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 50;
+        width: 16rem !important;
+        transform: translateX(-100%);
+      }
+      #sidebar.mobile-open { transform: translateX(0); }
+      #sidebar.collapsed .sb-text { display: inline; }
+      #sidebar.collapsed .sb-item { justify-content: flex-start; padding-left: 0.75rem; padding-right: 0.75rem; }
+      #sidebar.collapsed .sb-brand-full { display: flex; }
+      #sidebar.collapsed .sb-brand-mini { display: none; }
+    }
+
+    .sb-head {
+      height: 3.5rem;
+      border-bottom: 1px solid var(--border-line);
+      padding: 0 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .sb-brand-full { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
+    .brand-tag {
+      background: #18181B;
+      color: #FFFFFF;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0.25rem 0.5rem;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+    .sb-icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border: 1px solid #D4D4D8;
+      background: #FFFFFF;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sb-icon-btn:hover { border-color: #18181B; background: #F4F4F2; }
+
+    .sb-nav { padding: 0.625rem; display: flex; flex-direction: column; gap: 0.375rem; flex: 1; }
+    .sb-section-lbl {
+      padding: 0.25rem 0.5rem;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #A1A1AA;
+    }
+    .sb-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.625rem 0.75rem;
+      border: 1px solid #E4E4E7;
+      background: #FFFFFF;
+      color: #3F3F46;
+      text-align: left;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 150ms, border-color 150ms, color 150ms;
+    }
+    .sb-item:hover { border-color: #18181B; background: #F9F9F8; color: #111111; }
+    .sb-item.active {
+      background: #18181B;
+      border-color: #18181B;
+      color: #FFFFFF;
+    }
+    .sb-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border: 1px solid currentColor;
+    }
+    .sb-footer {
+      border-top: 1px solid #D4D4D8;
+      padding: 0.75rem;
+      background: #F9F9F8;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .sb-kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+    .sb-kv {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+    }
+
+    /* Right Shell */
+    .shell-right { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    header.topbar {
+      height: 3.5rem;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-line);
+      padding: 0 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+    .topbar-right { display: flex; align-items: center; gap: 0.625rem; flex-shrink: 0; }
+    .status-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: 1px solid var(--border-line);
+      padding: 0.25rem 0.625rem;
+      background: var(--bg-canvas);
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .status-box.live { border-color: #15803D; background: #ECFDF5; color: #15803D; }
+    .status-box.alert { border-color: #B91C1C; background: #FEF2F2; color: #B91C1C; }
+    .dot { width: 8px; height: 8px; background: #A1A1AA; display: inline-block; }
+    .dot.live { background: #15803D; }
+    .dot.alert { background: #B91C1C; }
+
+    /* Workspace Main */
+    main.workspace {
+      flex: 1;
+      padding: 1.25rem 1.5rem;
+      max-width: 1520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 640px) {
+      main.workspace { padding: 0.875rem; }
+      header.topbar { padding: 0 0.875rem; }
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+    }
+    .col-main { grid-column: span 8 / span 8; }
+    .col-side { grid-column: span 4 / span 4; }
+    @media (max-width: 1279px) {
+      .col-main, .col-side { grid-column: span 12 / span 12; }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.875rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-card { padding: 0.75rem 1rem; }
+    .kpi-card.danger { border-color: #B91C1C; background: #FEF2F2; }
+
+    .panel-header {
+      border-bottom: 1px solid var(--border-line);
+      padding: 0.55rem 0.875rem;
+      background: var(--bg-header-strip);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+    }
+    .panel-footer {
+      border-top: 1px solid var(--border-line);
+      padding: 0.55rem 0.875rem;
+      background: #FFFFFF;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+    }
+
+    /* Persistent Video Stage */
+    .video-stage {
+      position: relative;
+      background: #09090B;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .video-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    #zoneCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      touch-action: none;
+    }
+    #zoneCanvas.drawing { pointer-events: auto; cursor: crosshair; }
+
+    /* Buttons & Inputs */
+    .btn {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0.45rem 0.75rem;
+      border: 1px solid var(--border-line);
+      background: #FFFFFF;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 150ms, color 150ms, border-color 150ms;
+    }
+    .btn:hover { background: var(--bg-subtle); }
+    .btn.dark { background: #18181B; color: #FFFFFF; }
+    .btn.dark:hover { background: #15803D; border-color: #15803D; }
+    .btn.green { background: #15803D; border-color: #15803D; color: #FFFFFF; }
+    .btn.red-outline { border-color: #B91C1C; color: #B91C1C; background: #FFFFFF; }
+    .btn.red-outline:hover { background: #B91C1C; color: #FFFFFF; }
+    .btn.sm { padding: 0.25rem 0.6rem; font-size: 11px; }
+
+    .ctrl-input, .ctrl-select {
+      width: 100%;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      padding: 0.5rem 0.625rem;
+      border: 1px solid var(--border-line);
+      background: #FFFFFF;
+      color: var(--text-main);
+    }
+    .ctrl-input:focus, .ctrl-select:focus { outline: none; border-color: #15803D; }
+
+    .task-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .task-item {
+      width: 100%;
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #D4D4D8;
+      background: #FFFFFF;
+      color: var(--text-main);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+      transition: border-color 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    }
+    .task-item:hover { border-color: #18181B; background: #F9F9F8; }
+    .task-item.active {
+      background: #18181B;
+      border-color: #18181B;
+      color: #FFFFFF;
+    }
+    .task-item.staged:not(.active) {
+      border-color: #15803D;
+      background: #F0FDF4;
+    }
+    .task-item.active .task-desc { color: #D4D4D8; }
+    .task-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.35; }
+
+    .alert-strip {
+      padding: 0.65rem 0.9rem;
+      border: 1px solid #B91C1C;
+      background: #FEF2F2;
+      color: #991B1B;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .rtmp-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.625rem;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      word-break: break-all;
+    }
+
+    .snaps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.75rem;
+    }
+    .snap-card {
+      display: block;
+      border: 1px solid var(--border-line);
+      background: #FFFFFF;
+      text-decoration: none;
+      color: inherit;
+    }
+    .snap-card:hover { border-color: #15803D; }
+    .snap-card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+    }
+    .snap-meta {
+      padding: 0.35rem 0.5rem;
+      border-top: 1px solid #E4E4E7;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.55rem;
+      border: 1px solid #D4D4D8;
+      background: #F9F9F8;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      background: #18181B;
+      color: #FFFFFF;
+      border: 1px solid #18181B;
+      padding: 0.6rem 0.9rem;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 12px;
+      display: none;
+      z-index: 99;
+    }
+
+    /* Responsive utilities for mobile/desktop */
+    .lg-flex { display: flex; }
+    .lg-hidden { display: none; }
+    .sm-inline { display: inline; }
+    @media (max-width: 1023px) {
+      .lg-flex { display: none !important; }
+      .lg-hidden { display: flex !important; }
+    }
+    @media (max-width: 639px) {
+      .sm-inline { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Backdrop -->
+  <div id="mobile-backdrop" onclick="closeMobileSidebar()" class="hidden"></div>
+
+  <!-- Left Collapsible Sidebar -->
+  <aside id="sidebar">
+    <div class="sb-head">
+      <div class="sb-brand-full">
+        <div class="brand-tag">AIR3S</div>
+        <div style="min-width:0;">
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:-0.01em;" class="truncate">Sentinel // AI</div>
+          <div class="font-mono truncate" style="font-size:10px; color:#71717A;">Drone Surveillance V1</div>
+        </div>
+      </div>
+
+      <div class="sb-brand-mini" style="width:100%; justify-content:center;">
+        <button onclick="toggleSidebar()" title="Buka Sidebar" class="brand-tag" style="cursor:pointer; border:none;">
+          A3S
+        </button>
+      </div>
+
+      <button onclick="toggleSidebar()" title="Buka / Tutup Sidebar" class="sb-text sb-icon-btn lg-flex">
+        <svg id="sb-toggle-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="transition:transform 200ms;">
+          <path stroke-linecap="square" d="M15 19l-7-7 7-7"/>
+        </svg>
+      </button>
+
+      <button onclick="closeMobileSidebar()" title="Tutup Menu" class="sb-icon-btn lg-hidden">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="square" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="sb-nav">
+      <div class="sb-text sb-section-lbl">Menu Utama</div>
+
+      <button id="nav-tasks" onclick="switchMenu('tasks')" title="1. AI Task & Zona" class="sb-item active">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;">
+          <path stroke-linecap="square" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span class="sb-text truncate" style="flex:1; font-weight:600;">1. AI Task &amp; Zona</span>
+        <span id="nav-task-pill" class="sb-text sb-badge">5</span>
+      </button>
+
+      <button id="nav-streaming" onclick="switchMenu('streaming')" title="2. Drone Streaming" class="sb-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;">
+          <path stroke-linecap="square" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M4 6h9a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/>
+        </svg>
+        <span class="sb-text truncate" style="flex:1; font-weight:600;">2. Drone Streaming</span>
+        <span id="nav-stream-dot" class="sb-text" style="width:8px; height:8px; background:#A1A1AA; flex-shrink:0;"></span>
+      </button>
+
+      <button id="nav-logs" onclick="switchMenu('logs')" title="3. Log & Bukti Foto" class="sb-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;">
+          <path stroke-linecap="square" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        <span class="sb-text truncate" style="flex:1; font-weight:600;">3. Log &amp; Bukti</span>
+        <span id="nav-snap-badge" class="sb-text sb-badge">0</span>
+      </button>
+    </nav>
+
+    <!-- Sidebar Status Footer -->
+    <div class="sb-footer">
+      <div class="sb-text sb-kv-list">
+        <div class="sb-kv">
+          <span style="color:#71717A;">ENGINE</span>
+          <span id="sb-engine-state" style="font-weight:600;">LOADING</span>
+        </div>
+        <div class="sb-kv">
+          <span style="color:#71717A;">STREAM</span>
+          <span id="sb-stream-state" style="font-weight:600;">IDLE</span>
+        </div>
+        <div class="sb-kv">
+          <span style="color:#71717A;">FPS / RES</span>
+          <span id="sb-perf" style="font-weight:600;">0 FPS</span>
+        </div>
+      </div>
+
+      <button onclick="toggleSidebar()" title="Buka Sidebar" class="sb-brand-mini sb-icon-btn" style="width:100%;">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="square" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Right Shell -->
+  <div class="shell-right">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button onclick="openMobileSidebar()" class="sb-icon-btn lg-hidden" style="border-color:#18181B; background:#F4F4F2;">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="square" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div style="min-width:0;">
+          <h1 id="page-title" style="font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:-0.01em;" class="truncate">1. AI Task &amp; Zona Pantau</h1>
+          <p id="page-subtitle" class="font-mono truncate" style="font-size:11px; color:#71717A;">Ganti task deteksi secara live, gambar zona pantau, dan pantau alert petugas</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="live-clock" class="font-mono sm-inline" style="font-size:12px; color:#52525B; border:1px solid #D4D4D8; padding:0.25rem 0.625rem; background:#F9F9F8;">00:00:00</span>
+
+        <div id="global-status-box" class="status-box">
+          <span id="stream-dot" class="dot"></span>
+          <span id="stream-badge">IDLE</span>
+        </div>
+
+        <button id="btnStartEngine" onclick="controlEngine('start')" class="btn sm green">START</button>
+        <button id="btnStopEngine" onclick="controlEngine('stop')" class="btn sm red-outline">STOP</button>
+        <button id="audioBtn" onclick="toggleAudio()" class="btn sm">ALARM: OFF</button>
+        <button onclick="takeSnapshot()" class="btn sm dark">SNAPSHOT</button>
+      </div>
+    </header>
+
+    <!-- Persistent Video Viewport (moved between Menu 1 and Menu 2 without dropping stream) -->
+    <div id="persistent-viewport-source" class="hidden">
+      <div id="persistent-viewport" class="video-stage">
+        <img id="videoFeed" alt="Live AI Video Stream" />
+        <canvas id="zoneCanvas"></canvas>
+      </div>
+    </div>
+
+    <main class="workspace">
+
+      <!-- ========================================================= -->
+      <!-- MENU 1 (PRIMARY): AI TASK & ZONA PANTAU                   -->
+      <!-- ========================================================= -->
+      <section id="view-tasks">
+        <!-- Global Alert Strip -->
+        <div id="alertBanner" class="alert-strip hidden" style="margin-bottom:1rem;">
+          <span id="alertText">PERINGATAN KEAMANAN AKTIF</span>
+          <button onclick="resetCounters()" class="btn sm red-outline">RESET</button>
+        </div>
+
+        <!-- Top KPI Summary Cards -->
+        <div id="metricsGrid" class="kpi-grid"></div>
+
+        <div class="grid-12">
+          <!-- Left: AI Viewport + Zone Toolbar + Tuning -->
+          <div class="col-main" style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="panel-box">
+              <div class="panel-header">
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <span style="font-weight:700; color:#111111;">AI SURVEILLANCE VIEWPORT</span>
+                  <span style="color:#A1A1AA;">|</span>
+                  <span id="vp-fps">0 FPS</span>
+                  <span style="color:#A1A1AA;">|</span>
+                  <span id="vp-ms">0 ms</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.5rem;">
+                  <button onclick="toggleFullscreen()" class="btn sm">FULLSCREEN</button>
+                  <button onclick="resetCounters()" class="btn sm">RESET HITUNGAN</button>
+                </div>
+              </div>
+
+              <div id="stage-slot-tasks"></div>
+
+              <!-- Interactive Zone Toolbar -->
+              <div id="zoneToolbar" class="hidden" style="border-top:1px solid #18181B; padding:0.6rem 0.875rem; background:#F9F9F8; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; font-family:'IBM Plex Mono', monospace; font-size:11px;">
+                <span id="zoneHint" style="color:#3F3F46;">Klik 'Gambar Zona' lalu tandai area di video.</span>
+                <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                  <div id="dwellWrap" class="hidden" style="display:flex; align-items:center; gap:0.35rem;">
+                    <span>BATAS (DETIK):</span>
+                    <input id="dwellInput" type="number" min="2" max="300" value="15" class="ctrl-input" style="width:66px; padding:0.25rem 0.4rem;" />
+                  </div>
+                  <button id="drawToggleBtn" onclick="toggleDrawing()" class="btn sm dark">GAMBAR ZONA</button>
+                  <button id="finishDrawBtn" onclick="finishDrawing()" class="btn sm green hidden">SIMPAN ZONA</button>
+                  <button onclick="resetDefaultZone()" class="btn sm">RESET ZONA</button>
+                </div>
+              </div>
+
+              <div class="panel-footer">
+                <span id="tasks-source-footer" style="color:#52525B;" class="truncate">Sumber: -</span>
+                <button onclick="switchMenu('streaming')" style="background:none; border:none; font-family:inherit; font-size:inherit; text-decoration:underline; cursor:pointer; color:#111111;">
+                  Atur Sumber Kamera / RTMP &rarr;
+                </button>
+              </div>
+            </div>
+
+            <!-- Tuning Bar -->
+            <div class="panel-box" style="padding:0.9rem 1rem; display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:1rem; align-items:center;">
+              <div>
+                <div class="font-mono" style="display:flex; justify-content:space-between; font-size:11px; text-transform:uppercase; color:#52525B; margin-bottom:0.4rem;">
+                  <span>Confidence</span>
+                  <strong id="confVal" style="color:#111111;">35%</strong>
+                </div>
+                <input id="confSlider" type="range" min="0.10" max="0.90" step="0.05" value="0.35"
+                  onchange="sendConfig({ conf_threshold: parseFloat(this.value) })"
+                  oninput="document.getElementById('confVal').textContent = Math.round(this.value*100)+'%'" />
+              </div>
+
+              <div>
+                <div class="font-mono" style="font-size:11px; text-transform:uppercase; color:#52525B; margin-bottom:0.35rem;">Ukuran Deteksi (imgsz)</div>
+                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px;">
+                  <button id="sz640" onclick="sendConfig({ imgsz: 640 })" class="btn sm">640px</button>
+                  <button id="sz960" onclick="sendConfig({ imgsz: 960 })" class="btn sm">960px</button>
+                  <button id="sz1280" onclick="sendConfig({ imgsz: 1280 })" class="btn sm">1280px</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="font-mono" style="font-size:11px; text-transform:uppercase; color:#52525B; margin-bottom:0.35rem;">Komputasi (Device)</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px;">
+                  <button id="devCuda" onclick="sendConfig({ device: 'cuda' })" class="btn sm">GPU (CUDA)</button>
+                  <button id="devCpu" onclick="sendConfig({ device: 'cpu' })" class="btn sm">CPU</button>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:0.45rem; font-family:'IBM Plex Mono', monospace; font-size:12px;">
+                <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
+                  <input id="aiToggle" type="checkbox" checked onchange="sendConfig({ ai_enabled: this.checked })" style="accent-color:#18181B;" />
+                  <span>Deteksi AI Aktif</span>
+                </label>
+                <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer;">
+                  <input id="autoSnapToggle" type="checkbox" onchange="sendConfig({ auto_snapshot: this.checked })" style="accent-color:#18181B;" />
+                  <span>Auto-Snapshot</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 5 Task Switcher (Multi-Task + Raw Monitor) + Class Filter + Live Log -->
+          <div class="col-side" style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="panel-box">
+              <div class="panel-header">
+                <span style="font-weight:700; color:#111111;">Pilih Misi / Task (Ceklis)</span>
+                <span id="active-task-label" style="color:#15803D; font-weight:700;">-</span>
+              </div>
+              <div style="padding:0.75rem;">
+                <div style="display:flex; gap:0.4rem; margin-bottom:0.6rem; flex-wrap:wrap;">
+                  <button id="btnNoTask" onclick="stageNoTask()" class="btn sm" style="flex:1;">Tanpa Task (Monitor Murni)</button>
+                  <button onclick="stageAllTasks()" class="btn sm">Ceklis Semua</button>
+                </div>
+
+                <div id="taskGrid" class="task-list"></div>
+
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-top:0.65rem; padding-top:0.65rem; border-top:1px solid #E4E4E7;">
+                  <span id="taskApplyHint" class="font-mono" style="font-size:10px; color:#71717A;">Sesuai kondisi aktif</span>
+                  <button id="btnApplyTasks" onclick="applyTasks()" class="btn sm" style="min-width:110px; transition:all 180ms ease;">Apply</button>
+                </div>
+
+                <div id="classChipsWrap" class="hidden" style="margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #E4E4E7;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem; flex-wrap:wrap; gap:0.35rem;">
+                    <span class="font-mono" style="font-size:10px; text-transform:uppercase; color:#71717A;">Filter Kelas Objek</span>
+                    <div style="display:flex; gap:4px;">
+                      <button onclick="presetClasses('all')" class="btn sm" style="padding:2px 6px; font-size:10px;">Semua</button>
+                      <button onclick="presetClasses('vehicles')" class="btn sm" style="padding:2px 6px; font-size:10px;">Mobil/Motor/Sepeda</button>
+                      <button onclick="presetClasses('none')" class="btn sm" style="padding:2px 6px; font-size:10px;">Reset</button>
+                    </div>
+                  </div>
+                  <div id="classChips" class="chips"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-box">
+              <div class="panel-header">
+                <span style="font-weight:700; color:#111111;">Log Kejadian Terbaru</span>
+                <button onclick="switchMenu('logs')" style="background:none; border:none; font-family:inherit; font-size:11px; text-decoration:underline; cursor:pointer; color:#111111;">Semua &rarr;</button>
+              </div>
+              <div id="eventsListMini" style="max-height:220px; overflow-y:auto; background:#FFFFFF;">
+                <div class="font-mono" style="padding:1rem; text-align:center; font-size:11px; color:#A1A1AA;">Belum ada kejadian tercatat.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MENU 2: DRONE STREAMING & KONEKSI                         -->
+      <!-- ========================================================= -->
+      <section id="view-streaming" class="hidden">
+        <div class="grid-12">
+          <!-- Left: Stream Monitor -->
+          <div class="col-main" style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="panel-box">
+              <div class="panel-header">
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <span style="font-weight:700; color:#111111;">STREAM MONITOR</span>
+                  <span style="color:#A1A1AA;">|</span>
+                  <span id="stream-fps-lbl">0 FPS</span>
+                  <span style="color:#A1A1AA;">|</span>
+                  <span id="stream-res-lbl">-</span>
+                </div>
+                <span class="font-mono" style="font-size:11px; padding:2px 6px; border:1px solid #A1A1AA; background:#FFFFFF; color:#3F3F46;">INGEST</span>
+              </div>
+
+              <div id="stage-slot-streaming"></div>
+
+              <div class="panel-footer">
+                <span id="stream-source-footer" style="color:#52525B;" class="truncate">Menunggu sumber video...</span>
+                <button onclick="switchMenu('tasks')" style="background:none; border:none; font-family:inherit; font-size:inherit; text-decoration:underline; cursor:pointer; color:#111111;">
+                  Ke AI Task &amp; Zona &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Ingest Source Config & Field QR -->
+          <div class="col-side" style="display:flex; flex-direction:column; gap:1rem;">
+            <div class="panel-box" style="padding:1rem; display:flex; flex-direction:column; gap:0.875rem;">
+              <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #D4D4D8; padding-bottom:0.5rem;">
+                <span class="font-mono" style="font-size:12px; font-weight:700; text-transform:uppercase;">Konfigurasi Sumber Video</span>
+                <span class="font-mono" style="font-size:11px; color:#71717A;">INGEST</span>
+              </div>
+
+              <div>
+                <label class="font-mono" style="display:block; font-size:11px; text-transform:uppercase; color:#52525B; margin-bottom:0.35rem;">Tipe Input Kamera</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.4rem;">
+                  <button id="btnDrone" class="btn" onclick="switchSource('drone')">1. DJI RTMP</button>
+                  <button id="btnWebcam" class="btn" onclick="switchSource('webcam')">2. Webcam</button>
+                  <button id="btnHdmi" class="btn" onclick="toggleHdmiBox()">3. HDMI Capture</button>
+                  <button id="btnDemo" class="btn" onclick="toggleDemoBox()">4. Video Demo</button>
+                  <button id="btnCustom" class="btn" style="grid-column:1/-1;" onclick="toggleCustomBox()">5. URL Custom (RTSP / File)</button>
+                </div>
+              </div>
+
+              <div id="hdmiBox" class="hidden" style="display:flex; flex-direction:column; gap:0.5rem;">
+                <div style="display:flex; gap:0.4rem;">
+                  <select id="hdmiSelect" class="ctrl-select" style="flex:1;">
+                    <option value="1">Kamera 1 (USB / HDMI Capture)</option>
+                    <option value="2">Kamera 2 (USB / HDMI Capture)</option>
+                    <option value="0">Kamera 0 (Webcam Bawaan)</option>
+                  </select>
+                  <button class="btn sm" onclick="scanCameras()">Scan</button>
+                </div>
+                <button class="btn dark" onclick="switchSource('hdmi')">Hubungkan HDMI Capture</button>
+              </div>
+
+              <div id="demoBox" class="hidden" style="display:flex; flex-direction:column; gap:0.5rem;">
+                <select id="demoSelect" class="ctrl-select"></select>
+                <button class="btn dark" onclick="switchSource('demo')">Putar Video Demo</button>
+              </div>
+
+              <div id="customBox" class="hidden" style="display:flex; flex-direction:column; gap:0.5rem;">
+                <input id="customUrlInput" type="text" placeholder="rtsp://... atau path file .mp4" class="ctrl-input sub-box" />
+                <button class="btn dark" onclick="switchSource('custom')">Hubungkan Stream</button>
+              </div>
+            </div>
+
+            <div class="panel-box" style="padding:1rem; display:flex; flex-direction:column; gap:0.75rem;">
+              <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #D4D4D8; padding-bottom:0.5rem;">
+                <span class="font-mono" style="font-size:12px; font-weight:700; text-transform:uppercase;">Koneksi DJI Fly &amp; HP</span>
+                <span class="font-mono" style="font-size:11px; color:#15803D;">LAPANGAN</span>
+              </div>
+
+              <div>
+                <div class="font-mono" style="font-size:11px; color:#52525B; margin-bottom:0.35rem;">Paste di DJI Fly &rarr; Transmission &rarr; RTMP:</div>
+                <div class="sub-box rtmp-row">
+                  <span id="rtmpUrl" style="flex:1; color:#111111; font-weight:600;">rtmp://...</span>
+                  <button class="btn sm dark" onclick="copyRtmp()">COPY</button>
+                </div>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:0.875rem; padding-top:0.5rem; border-top:1px solid #E4E4E7;">
+                <img id="qrImg" src="/api/qr" alt="QR Dashboard HP" style="width:82px; height:82px; border:1px solid #18181B; background:#0F172A; flex-shrink:0;" />
+                <div class="font-mono" style="font-size:11px; color:#52525B; line-height:1.5;">
+                  <strong style="color:#111111;">Akses HP Pengawas:</strong><br />
+                  Scan QR atau buka:<br />
+                  <span id="lanUrlText" style="color:#15803D; font-weight:600;">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- MENU 3: LOG & BUKTI FOTO                                  -->
+      <!-- ========================================================= -->
+      <section id="view-logs" class="hidden" style="display:flex; flex-direction:column; gap:1.25rem;">
+        <div class="panel-box">
+          <div class="panel-header">
+            <span style="font-weight:700; color:#111111;">Galeri Snapshot &amp; Bukti Pelanggaran</span>
+            <span id="snapCount" style="color:#15803D; font-weight:700;">0 FILE</span>
+          </div>
+          <div style="padding:1rem;">
+            <div id="snapsGrid" class="snaps-grid"></div>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-header">
+            <span style="font-weight:700; color:#111111;">Riwayat Kejadian Sesi Ini</span>
+            <button onclick="resetCounters()" class="btn sm">RESET HITUNGAN</button>
+          </div>
+          <div id="eventsListFull" style="max-height:360px; overflow-y:auto; background:#FFFFFF;">
+            <div class="font-mono" style="padding:1.25rem; text-align:center; font-size:12px; color:#A1A1AA;">Belum ada kejadian tercatat.</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let activeMenu = "tasks";
+    let initialized = false;
+    let currentRtmpUrl = "";
+    let audioEnabled = false;
+    let audioCtx = null;
+    let lastBeepTs = 0;
+
+    let isDrawing = false;
+    let drawMode = "none";
+    let draftPoints = [];
+    let hoverPoint = null;
+
+    const canvas = document.getElementById("zoneCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Live clock
+    setInterval(() => {
+      const d = new Date();
+      document.getElementById("live-clock").textContent = d.toTimeString().slice(0, 8);
+    }, 1000);
+
+    // Sidebar toggle (Desktop collapse + Mobile drawer)
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    }
+    function openMobileSidebar() {
+      document.getElementById("sidebar").classList.add("mobile-open");
+      document.getElementById("mobile-backdrop").classList.remove("hidden");
+    }
+    function closeMobileSidebar() {
+      document.getElementById("sidebar").classList.remove("mobile-open");
+      document.getElementById("mobile-backdrop").classList.add("hidden");
+    }
+
+    // Persistent viewport mount switcher across menus
+    const MENU_META = {
+      tasks: {
+        title: "1. AI Task & Zona Pantau",
+        sub: "Ganti task deteksi secara live, gambar zona pantau, dan pantau alert petugas",
+      },
+      streaming: {
+        title: "2. Drone Streaming & Koneksi",
+        sub: "Konfigurasi sumber video DJI Air 3S (RTMP), webcam, demo video, dan QR HP",
+      },
+      logs: {
+        title: "3. Log Kejadian & Bukti Foto",
+        sub: "Riwayat deteksi pelanggaran, kebakaran, dan galeri snapshot tersimpan",
+      },
+    };
+
+    function switchMenu(menu) {
+      activeMenu = menu;
+      closeMobileSidebar();
+
+      for (const key of ["tasks", "streaming", "logs"]) {
+        document.getElementById(`view-${key}`).classList.toggle("hidden", key !== menu);
+        document.getElementById(`nav-${key}`).classList.toggle("active", key === menu);
+      }
+
+      document.getElementById("page-title").textContent = MENU_META[menu].title;
+      document.getElementById("page-subtitle").textContent = MENU_META[menu].sub;
+
+      const vp = document.getElementById("persistent-viewport");
+      if (menu === "tasks") {
+        document.getElementById("stage-slot-tasks").appendChild(vp);
+      } else if (menu === "streaming") {
+        document.getElementById("stage-slot-streaming").appendChild(vp);
+      }
+      syncCanvasSize();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 2200);
+    }
+
+    function toggleFullscreen() {
+      const vp = document.getElementById("persistent-viewport");
+      if (!document.fullscreenElement) vp.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      if (audioEnabled && !audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioEnabled && audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      const btn = document.getElementById("audioBtn");
+      btn.textContent = audioEnabled ? "ALARM: ON" : "ALARM: OFF";
+      btn.classList.toggle("green", audioEnabled);
+    }
+
+    function playAlertBeep() {
+      if (!audioEnabled || !audioCtx) return;
+      const now = Date.now();
+      if (now - lastBeepTs < 2000) return;
+      lastBeepTs = now;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.18);
+    }
+
+    function copyRtmp() {
+      if (!currentRtmpUrl) return;
+      navigator.clipboard.writeText(currentRtmpUrl).then(() => showToast("RTMP URL disalin!"));
+    }
+
+    function toggleHdmiBox() {
+      const h = document.getElementById("hdmiBox");
+      h.classList.toggle("hidden");
+      document.getElementById("demoBox").classList.add("hidden");
+      document.getElementById("customBox").classList.add("hidden");
+      if (!h.classList.contains("hidden")) scanCameras();
+    }
+
+    function toggleDemoBox() {
+      const d = document.getElementById("demoBox");
+      d.classList.toggle("hidden");
+      document.getElementById("hdmiBox").classList.add("hidden");
+      document.getElementById("customBox").classList.add("hidden");
+    }
+
+    function toggleCustomBox() {
+      const c = document.getElementById("customBox");
+      c.classList.toggle("hidden");
+      document.getElementById("hdmiBox").classList.add("hidden");
+      document.getElementById("demoBox").classList.add("hidden");
+    }
+
+    async function scanCameras() {
+      showToast("Memindai perangkat kamera/HDMI...");
+      try {
+        const res = await fetch("/api/cameras");
+        if (!res.ok) return;
+        const data = await res.json();
+        const sel = document.getElementById("hdmiSelect");
+        if (data.cameras && data.cameras.length > 0) {
+          sel.innerHTML = data.cameras.map((c) => `<option value="${c.index}">${c.label}</option>`).join("");
+          showToast(`Ditemukan ${data.cameras.length} perangkat kamera.`);
+        } else {
+          showToast("Tidak ada kamera eksternal terdeteksi.");
+        }
+      } catch (_e) {}
+    }
+
+    async function postJson(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        renderStatus(await res.json());
+      } else {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.detail || "Gagal memproses perintah.");
+      }
+    }
+
+    let latestAvailableTasks = [];
+    let latestActiveTasks = [];
+    let pendingTasks = [];
+    let taskDirty = false;
+    let taskApplying = false;
+
+    function arraysSameSet(a, b) {
+      if (a.length !== b.length) return false;
+      const sb = new Set(b);
+      return a.every((x) => sb.has(x));
+    }
+
+    function stageNoTask() {
+      pendingTasks = [];
+      taskDirty = !arraysSameSet(pendingTasks, latestActiveTasks);
+      renderTaskSelectorUI();
+    }
+
+    function toggleTaskCheck(taskId) {
+      const set = new Set(pendingTasks);
+      if (set.has(taskId)) set.delete(taskId);
+      else set.add(taskId);
+      pendingTasks = latestAvailableTasks.map((t) => t.id).filter((id) => set.has(id));
+      taskDirty = !arraysSameSet(pendingTasks, latestActiveTasks);
+      renderTaskSelectorUI();
+    }
+
+    function stageSingleTask(taskId) {
+      pendingTasks = [taskId];
+      taskDirty = !arraysSameSet(pendingTasks, latestActiveTasks);
+      renderTaskSelectorUI();
+    }
+
+    function stageAllTasks() {
+      pendingTasks = latestAvailableTasks.map((t) => t.id);
+      taskDirty = !arraysSameSet(pendingTasks, latestActiveTasks);
+      renderTaskSelectorUI();
+    }
+
+    async function applyTasks() {
+      if (taskApplying) return;
+      taskApplying = true;
+      cancelDrawing();
+      renderTaskSelectorUI();
+      try {
+        await postJson("/api/tasks", { tasks: pendingTasks });
+        taskDirty = false;
+        showToast(
+          pendingTasks.length === 0
+            ? "Mode Monitor Murni (Tanpa Task) diterapkan."
+            : `${pendingTasks.length} task berhasil diterapkan.`
+        );
+      } finally {
+        taskApplying = false;
+        renderTaskSelectorUI();
+      }
+    }
+
+    function renderTaskSelectorUI() {
+      const displayTasks = taskDirty ? pendingTasks : latestActiveTasks;
+      document.getElementById("btnNoTask").classList.toggle("dark", displayTasks.length === 0);
+
+      document.getElementById("taskGrid").innerHTML = latestAvailableTasks.map((t, idx) => {
+        const isOn = latestActiveTasks.includes(t.id);
+        const isChecked = displayTasks.includes(t.id);
+        let statusTag = isOn ? "AKTIF" : "PILIH";
+        if (taskDirty) {
+          if (isChecked && !isOn) statusTag = "SIAP";
+          else if (!isChecked && isOn) statusTag = "NONAKTIF";
+        }
+        return `
+          <div class="task-item ${isOn ? "active" : ""} ${isChecked && !isOn ? "staged" : ""}">
+            <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleTaskCheck('${t.id}')" style="margin-top:3px; accent-color:#15803D; cursor:pointer;" title="Ceklis untuk gabung multi-task" />
+            <div onclick="toggleTaskCheck('${t.id}')" style="flex:1; cursor:pointer;">
+              <div class="font-mono" style="font-size:12px; font-weight:700;">${idx + 1}. ${t.name}</div>
+              <div class="task-desc">${t.description}</div>
+            </div>
+            <button onclick="stageSingleTask('${t.id}')" class="font-mono" style="background:none; border:none; color:inherit; font-size:10px; opacity:0.85; cursor:pointer;" title="Pilih task ini saja lalu klik Apply">
+              ${statusTag}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      const applyBtn = document.getElementById("btnApplyTasks");
+      const applyHint = document.getElementById("taskApplyHint");
+      if (taskApplying) {
+        applyBtn.disabled = true;
+        applyBtn.textContent = "Menerapkan...";
+        applyBtn.className = "btn sm dark";
+        applyHint.textContent = "Memperbarui pipeline...";
+        applyHint.style.color = "#15803D";
+      } else if (taskDirty) {
+        applyBtn.disabled = false;
+        applyBtn.textContent = pendingTasks.length === 0 ? "Apply (Monitor)" : `Apply (${pendingTasks.length})`;
+        applyBtn.className = "btn sm green";
+        applyHint.textContent = "Perubahan siap diterapkan";
+        applyHint.style.color = "#15803D";
+      } else {
+        applyBtn.disabled = false;
+        applyBtn.textContent = "Apply";
+        applyBtn.className = "btn sm";
+        applyHint.textContent = "Sesuai kondisi aktif";
+        applyHint.style.color = "#71717A";
+      }
+
+      document.getElementById("classChipsWrap").classList.toggle("hidden", !displayTasks.includes("general"));
+    }
+
+    function sendConfig(payload) {
+      postJson("/api/config", payload);
+    }
+
+    function switchSource(mode) {
+      const payload = { source_mode: mode };
+      if (mode === "custom") {
+        const url = document.getElementById("customUrlInput").value.trim();
+        if (!url) return showToast("Masukkan URL RTSP / file video dulu.");
+        payload.custom_url = url;
+      } else if (mode === "demo") {
+        const sel = document.getElementById("demoSelect");
+        if (!sel.value) return showToast("Taruh file .mp4 di folder samples/ dulu.");
+        payload.custom_url = sel.value;
+      } else if (mode === "hdmi") {
+        payload.camera_index = parseInt(document.getElementById("hdmiSelect").value || "1", 10);
+      }
+      sendConfig(payload);
+      showToast("Mengganti sumber video...");
+    }
+
+    function presetClasses(mode) {
+      const cbs = Array.from(document.querySelectorAll(".cls-cb"));
+      const vehicleKeys = new Set(["car", "motorcycle", "bicycle"]);
+      cbs.forEach((cb) => {
+        if (mode === "all") cb.checked = true;
+        else if (mode === "none") cb.checked = false;
+        else if (mode === "vehicles") cb.checked = vehicleKeys.has(cb.value);
+      });
+      updateSelectedClasses();
+    }
+
+    function updateSelectedClasses() {
+      const checked = Array.from(document.querySelectorAll(".cls-cb:checked")).map((c) => c.value);
+      sendConfig({ target_classes: checked });
+    }
+
+    async function controlEngine(action) {
+      const res = await fetch(`/api/stream/${action}`, { method: "POST" });
+      if (res.ok) {
+        renderStatus(await res.json());
+        showToast(action === "start" ? "Kamera & GPU AI diaktifkan." : "Kamera & GPU AI dijeda (STOP).");
+      }
+    }
+
+    async function resetCounters() {
+      const res = await fetch("/api/reset-counters", { method: "POST" });
+      if (res.ok) {
+        renderStatus(await res.json());
+        showToast("Hitungan & timer di-reset.");
+      }
+    }
+
+    async function takeSnapshot() {
+      const res = await fetch("/api/snapshot", { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        showToast("Snapshot disimpan: " + data.filename);
+      } else {
+        showToast("Belum ada frame aktif.");
+      }
+    }
+
+    // --- Interactive Zone Canvas ---
+    function syncCanvasSize() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && (canvas.width !== Math.round(rect.width) || canvas.height !== Math.round(rect.height))) {
+        canvas.width = Math.round(rect.width);
+        canvas.height = Math.round(rect.height);
+      }
+    }
+
+    function renderDraftCanvas() {
+      syncCanvasSize();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!isDrawing || draftPoints.length === 0) return;
+
+      const pts = draftPoints.map(([nx, ny]) => [nx * canvas.width, ny * canvas.height]);
+      ctx.strokeStyle = drawMode === "line" ? "#FACC15" : "#EF4444";
+      ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
+      ctx.lineWidth = 3;
+
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      if (hoverPoint) ctx.lineTo(hoverPoint[0] * canvas.width, hoverPoint[1] * canvas.height);
+      if (drawMode === "polygon" && pts.length >= 3) {
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.stroke();
+
+      for (const [px, py] of pts) {
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.strokeStyle = "#18181B";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+
+    function toggleDrawing() {
+      if (isDrawing) { cancelDrawing(); return; }
+      isDrawing = true;
+      draftPoints = [];
+      hoverPoint = null;
+      canvas.classList.add("drawing");
+      document.getElementById("drawToggleBtn").textContent = "BATAL";
+      document.getElementById("finishDrawBtn").classList.toggle("hidden", drawMode !== "polygon");
+      renderDraftCanvas();
+      showToast(drawMode === "line" ? "Tap 2 titik garis hitung di video." : "Tap minimal 3 sudut area parkir lalu klik SIMPAN ZONA.");
+    }
+
+    function cancelDrawing() {
+      isDrawing = false;
+      draftPoints = [];
+      hoverPoint = null;
+      canvas.classList.remove("drawing");
+      document.getElementById("drawToggleBtn").textContent = "GAMBAR ZONA";
+      document.getElementById("finishDrawBtn").classList.add("hidden");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function finishDrawing() {
+      if (drawMode === "polygon") {
+        if (draftPoints.length < 3) return showToast("Minimal 3 titik untuk area parkir.");
+        const dwell = parseFloat(document.getElementById("dwellInput").value || "15");
+        postJson("/api/zones", { parking_polygon: draftPoints, dwell_seconds: dwell });
+        cancelDrawing();
+        showToast("Zona parkir diperbarui.");
+      }
+    }
+
+    function resetDefaultZone() {
+      cancelDrawing();
+      if (drawMode === "line") {
+        postJson("/api/zones", { counting_line: [[0.15, 0.55], [0.85, 0.55]] });
+      } else if (drawMode === "polygon") {
+        const dwell = parseFloat(document.getElementById("dwellInput").value || "15");
+        postJson("/api/zones", {
+          parking_polygon: [[0.25, 0.35], [0.75, 0.35], [0.80, 0.80], [0.20, 0.80]],
+          dwell_seconds: dwell,
+        });
+      }
+      showToast("Zona dikembalikan ke default.");
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isDrawing || draftPoints.length === 0) return;
+      const rect = canvas.getBoundingClientRect();
+      hoverPoint = [
+        Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)),
+        Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)),
+      ];
+      renderDraftCanvas();
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!isDrawing) return;
+      const rect = canvas.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      draftPoints.push([Number(nx.toFixed(4)), Number(ny.toFixed(4))]);
+      renderDraftCanvas();
+
+      if (drawMode === "line" && draftPoints.length >= 2) {
+        postJson("/api/zones", { counting_line: draftPoints.slice(0, 2) });
+        cancelDrawing();
+        showToast("Garis hitung diperbarui.");
+      }
+    });
+
+    document.getElementById("dwellInput").addEventListener("change", (e) => {
+      const val = parseFloat(e.target.value || "15");
+      postJson("/api/zones", { dwell_seconds: val });
+      showToast("Batas waktu parkir diubah ke " + val + " detik.");
+    });
+
+    function renderMetrics(d) {
+      const m = d.metrics || {};
+      const entries = Object.entries(m);
+      const grid = document.getElementById("metricsGrid");
+      const cards = entries.slice(0, 3).map(([k, v]) => {
+        const label = k.replace(/_/g, " ");
+        const isDanger = d.alert_active && (k.includes("pelanggaran") || k.includes("api"));
+        return `
+          <div class="panel-box kpi-card ${isDanger ? "danger" : ""}">
+            <div class="font-mono" style="font-size:10px; text-transform:uppercase; color:#71717A;">${label}</div>
+            <div class="font-mono" style="font-size:20px; font-weight:700; margin-top:2px; color:${isDanger ? "#B91C1C" : "#111111"};">${v}</div>
+          </div>
+        `;
+      });
+      if (cards.length === 0) {
+        cards.push(`
+          <div class="panel-box kpi-card">
+            <div class="font-mono" style="font-size:10px; text-transform:uppercase; color:#71717A;">Objek Terdeteksi</div>
+            <div class="font-mono" style="font-size:20px; font-weight:700; margin-top:2px;">0</div>
+          </div>
+        `);
+      }
+      // Always include Performance KPI card as the 4th card
+      cards.push(`
+        <div class="panel-box kpi-card">
+          <div class="font-mono" style="font-size:10px; text-transform:uppercase; color:#71717A;">Performa Engine</div>
+          <div class="font-mono" style="font-size:20px; font-weight:700; margin-top:2px; color:#15803D;">${d.fps} FPS</div>
+        </div>
+      `);
+      grid.innerHTML = cards.join("");
+    }
+
+    function renderEventsHtml(events) {
+      if (!events || events.length === 0) {
+        return `<div class="font-mono" style="padding:1rem; text-align:center; font-size:11px; color:#A1A1AA;">Belum ada kejadian tercatat.</div>`;
+      }
+      return events.map((ev) => `
+        <div style="padding:0.55rem 0.75rem; border-bottom:1px solid #E4E4E7; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; font-family:'IBM Plex Mono', monospace; font-size:11px; background:${ev.alert ? "#FEF2F2" : "#FFFFFF"}; color:${ev.alert ? "#991B1B" : "#18181B"};">
+          <span>${ev.summary}</span>
+          <span style="color:#71717A; white-space:nowrap;">${ev.timestamp}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderStatus(d) {
+      currentRtmpUrl = d.rtmp_url;
+      document.getElementById("rtmpUrl").textContent = d.rtmp_url;
+      document.getElementById("lanUrlText").textContent = d.dashboard_lan_url;
+
+      document.getElementById("sb-engine-state").textContent = !d.running ? "PAUSED" : (d.device.includes("CUDA") ? "CUDA GPU" : "CPU READY");
+      document.getElementById("sb-stream-state").textContent = !d.running ? "STOPPED" : (d.connected ? "LIVE" : "IDLE");
+      document.getElementById("sb-perf").textContent = `${d.fps} FPS (${d.frame_resolution})`;
+
+      const btnStart = document.getElementById("btnStartEngine");
+      const btnStop = document.getElementById("btnStopEngine");
+      btnStart.disabled = !!d.running;
+      btnStart.style.opacity = d.running ? "0.45" : "1";
+      btnStop.disabled = !d.running;
+      btnStop.style.opacity = !d.running ? "0.45" : "1";
+
+      document.getElementById("vp-fps").textContent = `${d.fps} FPS`;
+      document.getElementById("vp-ms").textContent = `${d.inference_ms} ms`;
+      document.getElementById("stream-fps-lbl").textContent = `${d.fps} FPS`;
+      document.getElementById("stream-res-lbl").textContent = d.frame_resolution;
+
+      const srcTxt = `Sumber: ${d.source_mode.toUpperCase()} (${d.stream_source || "-"}) | ${d.device}`;
+      document.getElementById("tasks-source-footer").textContent = srcTxt;
+      document.getElementById("stream-source-footer").textContent = d.status_message;
+
+      const box = document.getElementById("global-status-box");
+      const dot = document.getElementById("stream-dot");
+      const navDot = document.getElementById("nav-stream-dot");
+      const badge = document.getElementById("stream-badge");
+
+      dot.className = "dot " + (d.alert_active ? "alert" : (d.connected ? "live" : ""));
+      box.className = "status-box " + (d.alert_active ? "alert" : (d.connected ? "live" : ""));
+      navDot.style.background = d.connected ? "#15803D" : "#A1A1AA";
+      badge.textContent = !d.running ? "STOPPED" : (d.alert_active ? "ALERT!" : (d.connected ? `LIVE ${d.frame_resolution}` : "IDLE"));
+
+      document.body.classList.toggle("alarm-flash", !!d.alert_active);
+      const alertBanner = document.getElementById("alertBanner");
+      alertBanner.classList.toggle("hidden", !d.alert_active);
+      if (d.alert_active) {
+        document.getElementById("alertText").textContent = d.alert_message || "PERINGATAN KEAMANAN AKTIF!";
+        playAlertBeep();
+      }
+
+      latestAvailableTasks = d.available_tasks || [];
+      latestActiveTasks = d.active_tasks || [];
+      if (!taskDirty) {
+        pendingTasks = [...latestActiveTasks];
+      }
+
+      const activeMetaList = latestAvailableTasks.filter((t) => latestActiveTasks.includes(t.id));
+      const taskBadgeLabel =
+        latestActiveTasks.length === 0
+          ? "TANPA TASK (RAW)"
+          : activeMetaList.map((t) => t.name).join(" + ");
+      document.getElementById("active-task-label").textContent = taskBadgeLabel.toUpperCase();
+      renderTaskSelectorUI();
+
+      const zoneTasks = activeMetaList.filter((t) => t.uses_zone !== "none");
+      drawMode = zoneTasks.length > 0 ? zoneTasks[zoneTasks.length - 1].uses_zone : "none";
+      const zBar = document.getElementById("zoneToolbar");
+      zBar.classList.toggle("visible", drawMode !== "none");
+      zBar.classList.toggle("hidden", drawMode === "none");
+      document.getElementById("dwellWrap").classList.toggle("hidden", !latestActiveTasks.includes("illegal_parking"));
+      document.getElementById("zoneHint").textContent =
+        drawMode === "line"
+          ? "Klik 'GAMBAR ZONA' lalu tap 2 titik garis hitung di video."
+          : "Klik 'GAMBAR ZONA', tap titik area parkir mobil, lalu klik SIMPAN ZONA.";
+      if (d.zones && document.activeElement !== document.getElementById("dwellInput")) {
+        document.getElementById("dwellInput").value = d.zones.dwell_seconds;
+      }
+
+      document.getElementById("btnDrone").classList.toggle("dark", d.source_mode === "drone");
+      document.getElementById("btnWebcam").classList.toggle("dark", d.source_mode === "webcam");
+      document.getElementById("btnHdmi").classList.toggle("dark", d.source_mode === "hdmi");
+      document.getElementById("btnDemo").classList.toggle("dark", d.source_mode === "demo");
+      document.getElementById("btnCustom").classList.toggle("dark", d.source_mode === "custom");
+
+      document.getElementById("sz640").classList.toggle("dark", d.imgsz === 640);
+      document.getElementById("sz960").classList.toggle("dark", d.imgsz === 960);
+      document.getElementById("sz1280").classList.toggle("dark", d.imgsz === 1280);
+
+      const devCudaBtn = document.getElementById("devCuda");
+      const devCpuBtn = document.getElementById("devCpu");
+      devCudaBtn.disabled = !d.cuda_available;
+      devCudaBtn.style.opacity = d.cuda_available ? "1" : "0.4";
+      devCudaBtn.classList.toggle("dark", d.device_mode === "cuda");
+      devCpuBtn.classList.toggle("dark", d.device_mode === "cpu");
+
+      document.getElementById("aiToggle").checked = d.ai_enabled;
+      document.getElementById("autoSnapToggle").checked = d.auto_snapshot;
+
+      if (!initialized && d.available_classes) {
+        initialized = true;
+        document.getElementById("classChips").innerHTML = d.available_classes.map((item) => {
+          const checked = d.target_classes.includes(item.key) ? "checked" : "";
+          return `<label class="chip"><input class="cls-cb" type="checkbox" value="${item.key}" ${checked} onchange="updateSelectedClasses()" />${item.label}</label>`;
+        }).join("");
+        document.getElementById("confSlider").value = d.conf_threshold;
+        document.getElementById("confVal").textContent = Math.round(d.conf_threshold * 100) + "%";
+      }
+
+      const demoSel = document.getElementById("demoSelect");
+      const demos = d.demo_videos || [];
+      const curDemo = demoSel.value;
+      demoSel.innerHTML = demos.length
+        ? demos.map((v) => `<option value="${v}">${v}</option>`).join("")
+        : `<option value="">(Belum ada .mp4 di samples/)</option>`;
+      if (curDemo && demos.includes(curDemo)) demoSel.value = curDemo;
+
+      renderMetrics(d);
+
+      document.getElementById("eventsListMini").innerHTML = renderEventsHtml((d.events || []).slice(0, 8));
+      document.getElementById("eventsListFull").innerHTML = renderEventsHtml(d.events || []);
+
+      const snaps = d.snapshots || [];
+      document.getElementById("nav-snap-badge").textContent = snaps.length;
+      document.getElementById("snapCount").textContent = `${snaps.length} FILE`;
+      document.getElementById("snapsGrid").innerHTML = snaps.length
+        ? snaps.map((name) => {
+            const tag = name.startsWith("alert") ? "ALERT" : (name.startsWith("auto") ? "AUTO" : "SNAP");
+            return `
+              <a class="snap-card" href="/snapshots/${name}" target="_blank" title="${name}">
+                <img src="/snapshots/${name}" loading="lazy" alt="${name}" />
+                <div class="snap-meta"><span>${tag}</span><span>${name.slice(-10, -4)}</span></div>
+              </a>
+            `;
+          }).join("")
+        : `<div class="font-mono" style="grid-column:1/-1; font-size:12px; color:#A1A1AA;">Belum ada snapshot tersimpan.</div>`;
+    }
+
+    function connectWebSocket() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${proto}//${location.host}/ws/status`);
+      ws.onmessage = (evt) => {
+        try {
+          renderStatus(JSON.parse(evt.data));
+        } catch (_e) {}
+      };
+      ws.onclose = () => {
+        setTimeout(connectWebSocket, 1500);
+      };
+    }
+
+    // Initialize viewport mount in Menu 1 ("tasks")
+    switchMenu("tasks");
+    fetch("/api/status").then((r) => r.json()).then(renderStatus).catch(() => {});
+    connectWebSocket();
+    window.addEventListener("load", () => {
+      document.getElementById("videoFeed").src = "/video_feed";
+    });
+  </script>
+</body>
+</html>
