@@ -21,6 +21,7 @@ from app.config import (
     DEFAULT_PARKING_POLYGON,
     DEFAULT_TARGET_CLASSES,
     DEFAULT_TASK_ID,
+    GENERAL_MODEL_OPTIONS,
     SAMPLES_DIR,
     SNAPSHOTS_DIR,
     SURVEILLANCE_CLASSES,
@@ -194,6 +195,7 @@ class SurveillanceEngine:
         conf_threshold: float | None = None,
         imgsz: int | None = None,
         device: str | None = None,
+        general_model: str | None = None,
         target_classes: list[str] | None = None,
         ai_enabled: bool | None = None,
         auto_snapshot: bool | None = None,
@@ -216,6 +218,10 @@ class SurveillanceEngine:
 
         if device is not None:
             self.models.set_device(device)
+
+        if general_model is not None:
+            self.models.set_general_model(general_model)
+            self.tasks.reset_all_trackers()
 
         if source_mode is not None:
             changed = self.stream.set_source(source_mode, custom_url, camera_index)
@@ -566,6 +572,8 @@ class SurveillanceEngine:
                 "device_mode": "cuda" if self.models.device_id != "cpu" else "cpu",
                 "cuda_available": self.models.cuda_available,
                 "imgsz": self.cfg.imgsz,
+                "general_model": self.models.general_model_name,
+                "available_general_models": list(GENERAL_MODEL_OPTIONS),
                 "models_loaded": self.models.loaded_models_summary(),
                 "model_error": self.models.load_error,
                 "active_task": active_tasks[0] if active_tasks else "none",

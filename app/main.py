@@ -55,6 +55,7 @@ class ConfigUpdate(BaseModel):
     conf_threshold: float | None = Field(default=None, ge=0.05, le=0.95)
     imgsz: int | None = Field(default=None, ge=320, le=1280)
     device: str | None = None  # "auto" | "cuda" | "cpu"
+    general_model: str | None = None  # "yolo11n.pt" | "yolo11s.pt" | "yolo11m.pt"
     target_classes: list[str] | None = None
     ai_enabled: bool | None = None
     auto_snapshot: bool | None = None
@@ -110,17 +111,21 @@ async def update_zones(payload: ZonesPayload) -> dict:
 
 @app.post("/api/config")
 async def update_config(payload: ConfigUpdate) -> dict:
-    return engine.update_config(
-        conf_threshold=payload.conf_threshold,
-        imgsz=payload.imgsz,
-        device=payload.device,
-        target_classes=payload.target_classes,
-        ai_enabled=payload.ai_enabled,
-        auto_snapshot=payload.auto_snapshot,
-        source_mode=payload.source_mode,
-        custom_url=payload.custom_url,
-        camera_index=payload.camera_index,
-    )
+    try:
+        return engine.update_config(
+            conf_threshold=payload.conf_threshold,
+            imgsz=payload.imgsz,
+            device=payload.device,
+            general_model=payload.general_model,
+            target_classes=payload.target_classes,
+            ai_enabled=payload.ai_enabled,
+            auto_snapshot=payload.auto_snapshot,
+            source_mode=payload.source_mode,
+            custom_url=payload.custom_url,
+            camera_index=payload.camera_index,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @app.post("/api/reset-counters")

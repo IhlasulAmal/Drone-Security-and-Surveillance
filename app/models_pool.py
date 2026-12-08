@@ -14,6 +14,7 @@ from app.config import (
     DEFAULT_FIRE_MODEL_NAME,
     DEFAULT_HALF_MODE,
     DEFAULT_MODEL_NAME,
+    GENERAL_MODEL_OPTIONS,
     MODELS_DIR,
 )
 
@@ -94,6 +95,56 @@ class ModelPool:
             self.use_half = new_half
         logger.info("Inference device switched to %s (half=%s).", new_label, new_half)
         return new_id, new_label
+
+    def set_general_model(self, model_name: str) -> str:
+        """Switch the general YOLO11 model ('yolo11n.pt', 'yolo11s.pt', 'yolo11m.pt')."""
+        clean = model_name.strip().lower()
+        aliases = {
+            "11n": "yolo11n.pt",
+            "n": "yolo11n.pt",
+            "yolo11n": "yolo11n.pt",
+            "11s": "yolo11s.pt",
+            "s": "yolo11s.pt",
+            "yolo11s": "yolo11s.pt",
+            "11m": "yolo11m.pt",
+            "m": "yolo11m.pt",
+            "yolo11m": "yolo11m.pt",
+        }
+        normalized = aliases.get(clean, clean)
+        if normalized not in GENERAL_MODEL_OPTIONS:
+            raise ValueError(
+                f"Model '{model_name}' tidak didukung. Pilihan: {', '.join(GENERAL_MODEL_OPTIONS)}"
+            )
+
+        with self._lock:
+            if normalized == self.general_model_name and "general" in self._models:
+                return self.general_model_name
+            device_id = self.device_id
+            use_half = self.use_half
+            device_label = self.device_label
+
+        preferred = self._resolve_preferred_path(normalized)
+        target_path = preferred if preferred is not None else (MODELS_DIR / normalized)
+        logger.info(
+            "Switching general YOLO model to '%s' on %s (half=%s)...",
+            target_path,
+            device_label,
+            use_half,
+        )
+        new_model = YOLO(str(target_path))
+        dummy = np.zeros((384, 640, 3), dtype=np.uint8)
+        new_model.predict(
+            dummy,
+            device=device_id,
+            half=use_half,
+            verbose=False,
+        )
+
+        with self._lock:
+            self._models["general"] = new_model
+            self.general_model_name = target_path.name if preferred else normalized
+            self._load_error = None
+            return self.general_model_name
 
     def _resolve_preferred_path(self, filename: str) -> Path | None:
         base = MODELS_DIR / filename

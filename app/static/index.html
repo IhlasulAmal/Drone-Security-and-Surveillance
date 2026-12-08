@@ -3,30 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AIR3S-STUDIO // DRONE AI SURVEILLANCE</title>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>AIR3S-STUDIO // DRONE AI SURVEILLANCE — UGM</title>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-canvas: #F4F4F2;
+      --ugm-blue: #0B457F;
+      --ugm-blue-dark: #07315C;
+      --ugm-yellow: #FFD42B;
+      --ugm-black: #1A1A1A;
+      --bg-canvas: #F3F6FA;
       --bg-panel: #FFFFFF;
-      --bg-subtle: #EAEAE6;
-      --bg-header-strip: #F9F9F8;
-      --border-line: #18181B;
-      --border-muted: #D4D4D0;
-      --text-main: #111111;
-      --text-muted: #71717A;
+      --bg-subtle: #EAEFF5;
+      --bg-header-strip: #F8FAFC;
+      --border-line: #0B457F;
+      --border-muted: #CBD5E1;
+      --text-main: #1A1A1A;
+      --text-muted: #64748B;
       --accent-red: #B91C1C;
       --accent-green: #15803D;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: "Albert Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background-color: var(--bg-canvas);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       overflow-x: hidden;
       font-variant-numeric: tabular-nums;
+      border-top: 3px solid var(--ugm-yellow);
     }
     body.alarm-flash {
       box-shadow: inset 0 0 0 4px var(--accent-red);
@@ -116,11 +121,12 @@
     }
     .sb-brand-full { display: flex; align-items: center; gap: 0.625rem; min-width: 0; }
     .brand-tag {
-      background: #18181B;
-      color: #FFFFFF;
+      background: var(--ugm-blue);
+      color: var(--ugm-yellow);
+      border-bottom: 2px solid var(--ugm-yellow);
       font-family: "IBM Plex Mono", monospace;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 0.25rem 0.5rem;
       letter-spacing: 0.05em;
       flex-shrink: 0;
@@ -162,10 +168,11 @@
       cursor: pointer;
       transition: background 150ms, border-color 150ms, color 150ms;
     }
-    .sb-item:hover { border-color: #18181B; background: #F9F9F8; color: #111111; }
+    .sb-item:hover { border-color: var(--ugm-blue); background: var(--bg-subtle); color: var(--ugm-blue); }
     .sb-item.active {
-      background: #18181B;
-      border-color: #18181B;
+      background: var(--ugm-blue);
+      border-color: var(--ugm-blue);
+      border-left: 4px solid var(--ugm-yellow);
       color: #FFFFFF;
     }
     .sb-badge {
@@ -328,9 +335,9 @@
       cursor: pointer;
       transition: background 150ms, color 150ms, border-color 150ms;
     }
-    .btn:hover { background: var(--bg-subtle); }
-    .btn.dark { background: #18181B; color: #FFFFFF; }
-    .btn.dark:hover { background: #15803D; border-color: #15803D; }
+    .btn:hover { background: var(--bg-subtle); border-color: var(--ugm-blue); }
+    .btn.dark { background: var(--ugm-blue); border-color: var(--ugm-blue); color: #FFFFFF; }
+    .btn.dark:hover { background: var(--ugm-blue-dark); border-color: var(--ugm-blue-dark); }
     .btn.green { background: #15803D; border-color: #15803D; color: #FFFFFF; }
     .btn.red-outline { border-color: #B91C1C; color: #B91C1C; background: #FFFFFF; }
     .btn.red-outline:hover { background: #B91C1C; color: #FFFFFF; }
@@ -345,14 +352,14 @@
       background: #FFFFFF;
       color: var(--text-main);
     }
-    .ctrl-input:focus, .ctrl-select:focus { outline: none; border-color: #15803D; }
+    .ctrl-input:focus, .ctrl-select:focus { outline: none; border-color: var(--ugm-blue); }
 
     .task-list { display: flex; flex-direction: column; gap: 0.5rem; }
     .task-item {
       width: 100%;
       text-align: left;
       padding: 0.6rem 0.75rem;
-      border: 1px solid #D4D4D8;
+      border: 1px solid var(--border-muted);
       background: #FFFFFF;
       color: var(--text-main);
       display: flex;
@@ -361,17 +368,18 @@
       gap: 0.5rem;
       transition: border-color 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease;
     }
-    .task-item:hover { border-color: #18181B; background: #F9F9F8; }
+    .task-item:hover { border-color: var(--ugm-blue); background: var(--bg-header-strip); }
     .task-item.active {
-      background: #18181B;
-      border-color: #18181B;
+      background: var(--ugm-blue);
+      border-color: var(--ugm-blue);
+      border-left: 4px solid var(--ugm-yellow);
       color: #FFFFFF;
     }
     .task-item.staged:not(.active) {
       border-color: #15803D;
       background: #F0FDF4;
     }
-    .task-item.active .task-desc { color: #D4D4D8; }
+    .task-item.active .task-desc { color: #DBEAFE; }
     .task-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.35; }
 
     .alert-strip {
@@ -478,8 +486,8 @@
       <div class="sb-brand-full">
         <div class="brand-tag">AIR3S</div>
         <div style="min-width:0;">
-          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:-0.01em;" class="truncate">Sentinel // AI</div>
-          <div class="font-mono truncate" style="font-size:10px; color:#71717A;">Drone Surveillance V1</div>
+          <div style="font-family:'Source Serif 4', Georgia, serif; font-size:13px; font-weight:700; letter-spacing:0.01em; color:var(--ugm-blue);" class="truncate">Sentinel // AI</div>
+          <div class="font-mono truncate" style="font-size:10px; color:var(--text-muted);">Drone Surveillance V1</div>
         </div>
       </div>
 
@@ -567,7 +575,7 @@
           </svg>
         </button>
         <div style="min-width:0;">
-          <h1 id="page-title" style="font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:-0.01em;" class="truncate">1. AI Task &amp; Zona Pantau</h1>
+          <h1 id="page-title" style="font-family:'Source Serif 4', Georgia, serif; font-size:16px; font-weight:700; letter-spacing:-0.01em; color:var(--ugm-blue);" class="truncate">1. AI Task &amp; Zona Pantau</h1>
           <p id="page-subtitle" class="font-mono truncate" style="font-size:11px; color:#71717A;">Ganti task deteksi secara live, gambar zona pantau, dan pantau alert petugas</p>
         </div>
       </div>
@@ -670,6 +678,15 @@
                   <button id="sz640" onclick="sendConfig({ imgsz: 640 })" class="btn sm">640px</button>
                   <button id="sz960" onclick="sendConfig({ imgsz: 960 })" class="btn sm">960px</button>
                   <button id="sz1280" onclick="sendConfig({ imgsz: 1280 })" class="btn sm">1280px</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="font-mono" style="font-size:11px; text-transform:uppercase; color:#52525B; margin-bottom:0.35rem;">Model Deteksi (YOLO11)</div>
+                <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px;">
+                  <button id="mdl11n" onclick="switchModel('yolo11n.pt')" class="btn sm" title="Nano: paling cepat">11n</button>
+                  <button id="mdl11s" onclick="switchModel('yolo11s.pt')" class="btn sm" title="Small: seimbang">11s</button>
+                  <button id="mdl11m" onclick="switchModel('yolo11m.pt')" class="btn sm" title="Medium: paling akurat">11m</button>
                 </div>
               </div>
 
@@ -1147,7 +1164,13 @@
     }
 
     function sendConfig(payload) {
-      postJson("/api/config", payload);
+      return postJson("/api/config", payload);
+    }
+
+    async function switchModel(modelName) {
+      showToast(`Memuat model ${modelName}... (mohon tunggu)`);
+      await sendConfig({ general_model: modelName });
+      showToast(`Model aktif: ${modelName}`);
     }
 
     function switchSource(mode) {
@@ -1450,6 +1473,11 @@
       document.getElementById("sz640").classList.toggle("dark", d.imgsz === 640);
       document.getElementById("sz960").classList.toggle("dark", d.imgsz === 960);
       document.getElementById("sz1280").classList.toggle("dark", d.imgsz === 1280);
+
+      const curModel = (d.general_model || "yolo11n.pt").toLowerCase();
+      document.getElementById("mdl11n").classList.toggle("dark", curModel.includes("11n"));
+      document.getElementById("mdl11s").classList.toggle("dark", curModel.includes("11s"));
+      document.getElementById("mdl11m").classList.toggle("dark", curModel.includes("11m"));
 
       const devCudaBtn = document.getElementById("devCuda");
       const devCpuBtn = document.getElementById("devCpu");

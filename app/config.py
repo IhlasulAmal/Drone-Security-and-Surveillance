@@ -30,6 +30,7 @@ for _directory in (
 # Runtime settings (overridable via .env)
 DEFAULT_STREAM_URL = os.getenv("STREAM_URL", "rtsp://127.0.0.1:8554/live/drone")
 DEFAULT_MODEL_NAME = os.getenv("MODEL_NAME", "yolo11n.pt")
+GENERAL_MODEL_OPTIONS: tuple[str, ...] = ("yolo11n.pt", "yolo11s.pt", "yolo11m.pt")
 DEFAULT_FIRE_MODEL_NAME = os.getenv("FIRE_MODEL_NAME", "fire_best.pt")
 DEFAULT_CONF_THRESHOLD = float(os.getenv("CONF_THRESHOLD", "0.35"))
 DEFAULT_DEVICE = os.getenv("DEVICE", "auto")

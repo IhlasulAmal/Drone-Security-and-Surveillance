@@ -202,6 +202,14 @@ def test_fastapi_endpoints() -> None:
             assert cfg_json["source_mode"] == "hdmi"
             assert cfg_json["camera_index"] == 1
 
+            with patch("app.engine.ModelPool.set_general_model", return_value="yolo11s.pt") as mock_mdl:
+                r_mdl = client.post("/api/config", json={"general_model": "yolo11s.pt"})
+                assert r_mdl.status_code == 200
+                mock_mdl.assert_called_once_with("yolo11s.pt")
+
+            r_bad_mdl = client.post("/api/config", json={"general_model": "yolo99z.pt"})
+            assert r_bad_mdl.status_code == 400
+
             with patch("app.engine.scan_camera_indices", return_value=[{"index": 0, "label": "Kamera #0", "resolution": "1920x1080"}]):
                 r_cams = client.get("/api/cameras")
                 assert r_cams.status_code == 200 and len(r_cams.json()["cameras"]) == 1
