@@ -154,6 +154,10 @@ def test_fastapi_endpoints() -> None:
 
             r_home = client.get("/")
             assert r_home.status_code == 200 and "AIR3S-STUDIO" in r_home.text
+            assert "4. Virtual Tour 3D" in r_home.text
+
+            r_tour = client.get("/virtual-tour/")
+            assert r_tour.status_code in (200, 404)  # 200 when viewer dir exists locally
 
             r_stop = client.post("/api/stream/stop")
             assert r_stop.status_code == 200 and r_stop.json()["running"] is False

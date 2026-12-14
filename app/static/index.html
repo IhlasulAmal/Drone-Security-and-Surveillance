@@ -538,6 +538,15 @@
         <span class="sb-text truncate" style="flex:1; font-weight:600;">3. Log &amp; Bukti</span>
         <span id="nav-snap-badge" class="sb-text sb-badge">0</span>
       </button>
+
+      <button id="nav-tour" onclick="switchMenu('tour')" title="4. Virtual Tour 3D UGM" class="sb-item">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0;">
+          <path stroke-linecap="square" d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/>
+          <path stroke-linecap="square" d="M12 22V12m9-5l-9 5-9-5"/>
+        </svg>
+        <span class="sb-text truncate" style="flex:1; font-weight:600;">4. Virtual Tour 3D</span>
+        <span class="sb-text sb-badge">3D</span>
+      </button>
     </nav>
 
     <!-- Sidebar Status Footer -->
@@ -882,6 +891,39 @@
         </div>
       </section>
 
+      <!-- ========================================================= -->
+      <!-- MENU 4: VIRTUAL TOUR 3D UGM (HASIL PEMETAAN DRONE)        -->
+      <!-- ========================================================= -->
+      <section id="view-tour" class="hidden">
+        <div class="panel-box">
+          <div class="panel-header" style="flex-wrap:wrap; gap:0.5rem;">
+            <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+              <span style="font-weight:700; color:var(--ugm-blue);">UGM // VIRTUAL 3D GAUSSIAN SPLATTING</span>
+              <span style="color:#A1A1AA;">|</span>
+              <span style="font-size:11px; color:var(--text-muted);">Hasil Rekonstruksi Terbang Drone</span>
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button onclick="reloadTourFrame()" class="btn sm">MUAT ULANG 3D</button>
+              <button onclick="toggleTourFullscreen()" class="btn sm">FULLSCREEN</button>
+              <a href="/virtual-tour/" target="_blank" rel="noopener" class="btn sm dark" style="text-decoration:none;">BUKA TAB BARU &rarr;</a>
+            </div>
+          </div>
+          <div id="tourFrameWrap" style="background:#09090B; position:relative; width:100%; height:75vh; min-height:540px;">
+            <iframe
+              id="tourFrame"
+              data-src="/virtual-tour/"
+              title="UGM Virtual Tour 3D"
+              style="width:100%; height:100%; border:none; display:block;"
+              allow="fullscreen"
+            ></iframe>
+          </div>
+          <div class="panel-footer">
+            <span>Kontrol 3D: Drag = Putar · Scroll = Zoom · Klik Kanan = Geser · WASD = Gerak</span>
+            <span class="font-mono">gsp_ugm_box.ply</span>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -936,19 +978,30 @@
         title: "3. Log Kejadian & Bukti Foto",
         sub: "Riwayat deteksi pelanggaran, kebakaran, dan galeri snapshot tersimpan",
       },
+      tour: {
+        title: "4. Virtual Tour 3D UGM (Hasil Drone)",
+        sub: "Eksplorasi model 3D Gaussian Splatting hasil pemetaan penerbangan drone",
+      },
     };
 
     function switchMenu(menu) {
       activeMenu = menu;
       closeMobileSidebar();
 
-      for (const key of ["tasks", "streaming", "logs"]) {
+      for (const key of ["tasks", "streaming", "logs", "tour"]) {
         document.getElementById(`view-${key}`).classList.toggle("hidden", key !== menu);
         document.getElementById(`nav-${key}`).classList.toggle("active", key === menu);
       }
 
       document.getElementById("page-title").textContent = MENU_META[menu].title;
       document.getElementById("page-subtitle").textContent = MENU_META[menu].sub;
+
+      if (menu === "tour") {
+        const frame = document.getElementById("tourFrame");
+        if (frame && !frame.getAttribute("src")) {
+          frame.setAttribute("src", frame.dataset.src);
+        }
+      }
 
       const vp = document.getElementById("persistent-viewport");
       if (menu === "tasks") {
@@ -957,6 +1010,19 @@
         document.getElementById("stage-slot-streaming").appendChild(vp);
       }
       syncCanvasSize();
+    }
+
+    function reloadTourFrame() {
+      const frame = document.getElementById("tourFrame");
+      if (!frame) return;
+      frame.setAttribute("src", frame.dataset.src);
+      showToast("Memuat ulang Virtual Tour 3D...");
+    }
+
+    function toggleTourFullscreen() {
+      const wrap = document.getElementById("tourFrameWrap");
+      if (!document.fullscreenElement) wrap?.requestFullscreen?.();
+      else document.exitFullscreen?.();
     }
 
     function showToast(msg) {

@@ -3,15 +3,17 @@ from __future__ import annotations
 import asyncio
 import io
 import logging
+import mimetypes
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncGenerator
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app.config import SNAPSHOTS_DIR
+from app.config import SNAPSHOTS_DIR, VIRTUAL_TOUR_DIR
 from app.engine import SurveillanceEngine
 
 logging.basicConfig(
@@ -35,6 +37,16 @@ app = FastAPI(
     version="1.1.0",
     lifespan=lifespan,
 )
+
+for _ext in (".ply", ".splat", ".ksplat", ".sog"):
+    mimetypes.add_type("application/octet-stream", _ext)
+
+if VIRTUAL_TOUR_DIR.is_dir():
+    app.mount(
+        "/virtual-tour",
+        StaticFiles(directory=str(VIRTUAL_TOUR_DIR), html=True),
+        name="virtual-tour",
+    )
 
 
 class TaskSwitchPayload(BaseModel):

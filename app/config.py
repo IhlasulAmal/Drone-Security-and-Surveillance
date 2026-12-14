@@ -15,6 +15,9 @@ SAMPLES_DIR = BASE_DIR / "samples"
 EXPERIMENTS_DIR = BASE_DIR / "experiments"
 DOCS_DIR = BASE_DIR / "docs"
 ULTRALYTICS_CFG_DIR = BASE_DIR / ".ultralytics"
+VIRTUAL_TOUR_DIR = Path(
+    os.getenv("VIRTUAL_TOUR_DIR", r"E:\01_Projects\virtual tour UGM\viewer")
+)
 
 for _directory in (
     CACHE_DIR,
