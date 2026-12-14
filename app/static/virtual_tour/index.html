@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UGM Virtual 3D — Monochrome Splat Viewer</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "@mkkellogg/gaussian-splats-3d": "https://unpkg.com/@mkkellogg/gaussian-splats-3d@0.4.6/build/gaussian-splats-3d.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"></div>
+
+  <!-- Loading Overlay -->
+  <div id="loader" class="loader">
+    <div class="loader-box">
+      <div class="loader-tag">3D GAUSSIAN SPLATTING // UGM</div>
+      <div class="loader-title">Memuat Model 3D...</div>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <div id="progress-text" class="progress-text">0% — gsp_ugm_box.ply (128 MB)</div>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="hud-top">
+    <div class="brand">
+      <span class="dot"></span>
+      <div>
+        <div class="brand-title">UGM // VIRTUAL 3D</div>
+        <div class="brand-sub">gsp_ugm_box.ply · 570,523 splats</div>
+      </div>
+    </div>
+    <div class="telemetry">
+      <span id="fps-badge" class="badge">-- FPS</span>
+      <span id="gamepad-badge" class="badge">WHEEL: STANDBY</span>
+    </div>
+  </header>
+
+  <!-- Bottom Control Dock -->
+  <aside class="hud-bottom">
+    <div class="control-group">
+      <button id="btn-mono" class="btn" title="Toggle Monochrome / Original Color">MONOCHROME: OFF</button>
+      <button id="btn-reset" class="btn" title="Reset Camera">RESET VIEW</button>
+      <button id="btn-top" class="btn" title="Top-Down View">TOP</button>
+      <button id="btn-street" class="btn" title="Low Street Level">STREET</button>
+    </div>
+    <div class="hints">
+      <span>Drag: Putar</span>
+      <span>Scroll: Zoom</span>
+      <span>Klik Kanan: Geser</span>
+      <span>WASD: Gerak</span>
+    </div>
+  </aside>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
